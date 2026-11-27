@@ -20,8 +20,8 @@
     "build": "tsc -p tsconfig.build.json",
     "prepare": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/",
-    "test:update": "UPDATE=1 node --test tests/",
+    "test": "node --test tests/*.test.ts",
+    "test:update": "UPDATE=1 node --test tests/*.test.ts",
     "font": "node scripts/dump-glyphs.ts > font/glyphs.json && python3 scripts/build-font.py font/glyphs.json font",
     "demo": "node scripts/build-demo.ts"
   },

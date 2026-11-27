@@ -12,7 +12,8 @@ mkdirSync(join(out, "katex"), { recursive: true })
 for (const f of readdirSync(join(root, "dist"))) if (f.endsWith(".js")) cpSync(join(root, "dist", f), join(out, f))
 const katexDir = join(dirname(createRequire(import.meta.url).resolve("katex/package.json")), "dist")
 for (const f of ["katex.mjs", "katex.min.css", "fonts"]) cpSync(join(katexDir, f), join(out, "katex", f), { recursive: true })
-cpSync(join(root, "demo/index.html"), join(out, "index.html"))
+// The page sits one level up in the source tree; in the built site its files are beside it.
+writeFileSync(join(out, "index.html"), readFileSync(join(root, "demo/index.html"), "utf8").replaceAll("./dist/", "./"))
 
 // Banner: the engine drawing itself, ink on cream, with a sunflower rule.
 const art = render("\\text{TeX} \\to \\text{pixels}\\quad \\forall \\varepsilon > 0\; \\exists \\delta > 0").bitmap!
