@@ -1,0 +1,5 @@
+node_modules
+dist
+demo/dist
+*.tmp.*
+kp-tmp.mjs
