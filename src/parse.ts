@@ -65,7 +65,9 @@ export function parse(tex: string, macros: Record<string, string> = {}): Parsed 
     let s = ""
     for (const it of items) {
       if (it.type === "spacing") s += " "
-      else if (it.type === "textord" || it.type === "mathord") s += symbolOf(it.text) ?? (unsupported.add(it.text), "?")
+      // Text keeps its characters as typed: a hyphen stays a hyphen.
+      else if (it.type === "textord" || it.type === "mathord")
+        s += it.text.startsWith("\\") ? symbolOf(it.text) ?? (unsupported.add(it.text), "?") : it.text
       else if (it.type === "ordgroup" || it.type === "text" || it.type === "font") s += word(it.body)
       else unsupported.add(it.type)
     }
