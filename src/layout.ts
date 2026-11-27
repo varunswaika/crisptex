@@ -325,7 +325,8 @@ function arrayBox(n: Extract<Node, { t: "array" }>, s: Style): Box {
   const cols = Math.max(...cells.map((r) => r.length))
   const colW = Array.from({ length: cols }, (_, j) => Math.max(0, ...cells.map((r) => r[j]?.w ?? 0)))
   const rowGap = 2
-  const colGap = n.left === "{" ? 6 : 5
+  // About 0.75em between columns, so 0.9 and 0.1 read as two entries.
+  const colGap = 8
   const out = empty("inner")
   // Rows stack downwards; each row's height is its tallest cell, at least a text line.
   const rowA = cells.map((r) => Math.max(7, ...r.map((c) => c.a)))
@@ -348,7 +349,11 @@ function arrayBox(n: Extract<Node, { t: "array" }>, s: Style): Box {
   })
   body.w = colW.reduce((t, v) => t + v, 0) + colW.slice(1).reduce((t, _, j) => t + (n.aligned && j % 2 === 0 ? 0 : colGap), 0)
   if (!n.left && !n.right) return body
-  const box = delimBox(n.left, n.right, body, s)
+  // A pixel of air inside the brackets.
+  const padded = empty("inner")
+  add(padded, body, 1, 0)
+  padded.w = body.w + 2
+  const box = delimBox(n.left, n.right, padded, s)
   add(out, box, 0, 0)
   return out
 }
