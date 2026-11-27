@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixel maths: TeX in, pixels out</title>
+<link rel="stylesheet" href="./dist/katex/katex.min.css">
+<script type="importmap">{ "imports": { "katex": "./dist/katex/katex.mjs" } }</script>
+<style>
+  :root { --cream: #fffbf0; --ink: #3b2a1a; --soft: #7a6450; --line: #e8dcc4; --sun: #ffd966; --blue: #bfe0f5; --mint: #c8ecd6; --pink: #f8d3dc; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--cream); color: var(--ink); font: 18px/1.5 system-ui, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { margin: 0 0 4px; }
+  h2 { font-size: 1.1rem; margin: 40px 0 8px; }
+  p { margin: 0 0 12px; color: var(--soft); }
+  .banner { margin: 8px 0 20px; color: var(--ink); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 760px) { .row { grid-template-columns: 1fr; } }
+  textarea { width: 100%; min-height: 140px; padding: 12px; border: 3px solid var(--ink); background: #fff; color: var(--ink); font: 16px/1.4 ui-monospace, monospace; resize: vertical; }
+  .out { border: 3px solid var(--ink); background: #fff; min-height: 140px; padding: 16px; overflow: auto; display: grid; place-items: center; }
+  .controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin: 12px 0; }
+  .controls label { display: flex; gap: 6px; align-items: center; }
+  select, button { font: inherit; color: var(--ink); background: var(--sun); border: 3px solid var(--ink); padding: 2px 10px; cursor: pointer; }
+  .status { font-size: 0.9rem; color: var(--soft); }
+  .status.warn { color: var(--ink); background: var(--pink); padding: 2px 8px; }
+  .examples { display: flex; flex-wrap: wrap; gap: 8px; }
+  .examples button { background: var(--blue); font-size: 0.85rem; }
+  .compare td, .compare th { padding: 10px 12px; border-bottom: 2px solid var(--line); text-align: left; vertical-align: middle; }
+  .compare th { font-weight: 600; font-size: 0.9rem; color: var(--soft); }
+  code { font-family: ui-monospace, monospace; font-size: 0.9em; background: var(--mint); padding: 1px 5px; }
+  .pxm svg { image-rendering: pixelated; }
+</style>
+</head>
+<body>
+<main>
+  <div class="banner" id="banner"></div>
+  <h1>Pixel maths</h1>
+  <p>Write TeX; get maths drawn on a pixel grid. KaTeX parses it, hand-drawn bitmap glyphs draw it, and every pixel lands on a whole screen pixel.</p>
+
+  <div class="controls">
+    <label>Scale <select id="scale"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label>
+    <label><input type="checkbox" id="display" checked> Display style</label>
+    <span class="status" id="status"></span>
+  </div>
+  <div class="row">
+    <textarea id="tex" spellcheck="false" aria-label="TeX input">\delta(q, a) = (q', b, R)</textarea>
+    <div class="out" id="out" aria-live="polite"></div>
+  </div>
+  <h2>Try one</h2>
+  <div class="examples" id="examples"></div>
+
+  <h2>Pixels next to KaTeX</h2>
+  <table class="compare" id="compare"><thead><tr><th>TeX</th><th>Pixels (scale 2)</th><th>KaTeX</th></tr></thead><tbody></tbody></table>
+
+  <h2>Use it</h2>
+  <p>Select a formula and copy it: you get the TeX. Screen readers read KaTeX's MathML. Anything the pixels cannot draw falls back to KaTeX.</p>
+</main>
+<script type="module">
+  import katex from "katex"
+  import { toHtml, render } from "./dist/index.js"
+
+  const $ = (id) => document.getElementById(id)
+  const examples = [
+    ["δ step", "\\delta(q, a) = (q', b, R)"],
+    ["Sum", "\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}"],
+    ["Set builder", "A = \\{\\, x \\in \\mathbb{N} \\mid x \\equiv 1 \\pmod 3 \\,\\}"],
+    ["LTL", "\\Box(\\mathit{req} \\to \\Diamond \\mathit{grant})"],
+    ["Bayes", "P(A \\mid B) = \\frac{P(B \\mid A)\\, P(A)}{P(B)}"],
+    ["Markov", "P = \\begin{pmatrix} 0.9 & 0.1 \\\\ 0.5 & 0.5 \\end{pmatrix}"],
+    ["Diffie–Hellman", "K = B^a \\bmod p = A^b \\bmod p"],
+    ["Pumping", "\\forall i \\ge 0:\\ x y^i z \\in L"],
+    ["Cases", "|x| = \\begin{cases} x & x \\ge 0 \\\\ -x & x < 0 \\end{cases}"],
+    ["Quadratic", "x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}"],
+    ["Fallback", "\\binom{n}{k} = \\frac{n!}{k!\\,(n-k)!}"],
+  ]
+
+  function draw() {
+    const tex = $("tex").value
+    const display = $("display").checked
+    const scale = Number($("scale").value)
+    $("out").innerHTML = toHtml(tex, { display, scale })
+    const r = render(tex, { display })
+    const st = $("status")
+    st.className = "status" + (r.ok ? "" : " warn")
+    st.textContent = r.ok ? `${r.bitmap.w} × ${r.bitmap.h} art pixels` : `KaTeX fallback: ${r.unsupported.join(", ")}`
+  }
+  for (const id of ["tex", "display", "scale"]) $(id).addEventListener("input", draw)
+  for (const [name, tex] of examples) {
+    const b = document.createElement("button")
+    b.textContent = name
+    b.onclick = () => { $("tex").value = tex; draw() }
+    $("examples").append(b)
+  }
+  const body = document.querySelector("#compare tbody")
+  for (const [, tex] of examples.slice(0, 6)) {
+    const tr = document.createElement("tr")
+    tr.innerHTML = `<td><code></code></td><td>${toHtml(tex, { scale: 2 })}</td><td>${katex.renderToString(tex, { throwOnError: false })}</td>`
+    tr.querySelector("code").textContent = tex
+    body.append(tr)
+  }
+  $("banner").innerHTML = toHtml("\\text{TeX} \\to \\text{pixels}\\quad \\forall \\varepsilon > 0\\; \\exists \\delta > 0", { scale: 4 })
+  draw()
+</script>
+</body>
+</html>

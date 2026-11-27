@@ -3,3 +3,4 @@ dist
 demo/dist
 *.tmp.*
 kp-tmp.mjs
+font/glyphs.json

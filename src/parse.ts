@@ -126,7 +126,8 @@ export function parse(tex: string, macros: Record<string, string> = {}): Parsed 
       case "spacing":
         return n.text === "\\allowbreak" || n.text === "\\nobreak" ? undefined : { t: "space", w: 3 }
       case "kern":
-        return { t: "space", w: px(n.dimension) }
+        // A negative kern may close the one-pixel gap between glyphs, never overlap them.
+        return { t: "space", w: Math.max(-1, px(n.dimension)) }
       case "ordgroup":
         return list(n.body)
       case "styling":
