@@ -34,8 +34,24 @@ export interface Parsed {
 type K = { type: string; [k: string]: any }
 type KatexInternal = { __parse(tex: string, opts: object): K[] }
 
-const FAMILY: Record<string, Cls> = { bin: "bin", rel: "rel", open: "open", close: "close", punct: "punct", inner: "inner" }
-const MCLASS: Record<string, Cls> = { mord: "ord", mbin: "bin", mrel: "rel", mopen: "open", mclose: "close", mpunct: "punct", minner: "inner", mop: "op" }
+const FAMILY: Record<string, Cls> = {
+  bin: "bin",
+  rel: "rel",
+  open: "open",
+  close: "close",
+  punct: "punct",
+  inner: "inner",
+}
+const MCLASS: Record<string, Cls> = {
+  mord: "ord",
+  mbin: "bin",
+  mrel: "rel",
+  mopen: "open",
+  mclose: "close",
+  mpunct: "punct",
+  minner: "inner",
+  mop: "op",
+}
 
 /** One symbol from KaTeX's name for it: "\\delta", "x", "\\{". */
 export function symbolOf(text: string): string | undefined {
@@ -46,13 +62,24 @@ export function symbolOf(text: string): string | undefined {
 
 /** Pixels for a TeX length: 1em is 11 pixels, 18mu make an em. */
 function px(dim: { number: number; unit: string }): number {
-  const em = dim.unit === "mu" ? dim.number / 18 : dim.unit === "em" ? dim.number : dim.unit === "ex" ? dim.number * 0.45 : dim.number / 10
+  const em =
+    dim.unit === "mu"
+      ? dim.number / 18
+      : dim.unit === "em"
+        ? dim.number
+        : dim.unit === "ex"
+          ? dim.number * 0.45
+          : dim.number / 10
   return Math.round(em * 11)
 }
 
 export function parse(tex: string, macros: Record<string, string> = {}): Parsed {
   const unsupported = new Set<string>()
-  const tree = (katex as unknown as KatexInternal).__parse(tex, { strict: "ignore", macros: { ...MACROS, ...macros }, throwOnError: true })
+  const tree = (katex as unknown as KatexInternal).__parse(tex, {
+    strict: "ignore",
+    macros: { ...MACROS, ...macros },
+    throwOnError: true,
+  })
 
   const list = (items: K[] | undefined, cls?: Cls): Node => {
     const out = (items ?? []).map(conv).filter((n): n is Node => !!n)
@@ -67,7 +94,7 @@ export function parse(tex: string, macros: Record<string, string> = {}): Parsed 
       if (it.type === "spacing") s += " "
       // Text keeps its characters as typed: a hyphen stays a hyphen.
       else if (it.type === "textord" || it.type === "mathord")
-        s += it.text.startsWith("\\") ? symbolOf(it.text) ?? (unsupported.add(it.text), "?") : it.text
+        s += it.text.startsWith("\\") ? (symbolOf(it.text) ?? (unsupported.add(it.text), "?")) : it.text
       else if (it.type === "ordgroup" || it.type === "text" || it.type === "font") s += word(it.body)
       else unsupported.add(it.type)
     }
@@ -87,10 +114,12 @@ export function parse(tex: string, macros: Record<string, string> = {}): Parsed 
   function font(f: string, body: K): Node | undefined {
     const items: K[] = body.type === "ordgroup" ? body.body : [body]
     const letters = (map: (c: string) => string | undefined): Node =>
-      list(items.map((it) => {
-        const c = it.text && map(it.text)
-        return c ? ({ type: "__sym", ch: c } as K) : it
-      }))
+      list(
+        items.map((it) => {
+          const c = it.text && map(it.text)
+          return c ? ({ type: "__sym", ch: c } as K) : it
+        }),
+      )
     switch (f) {
       case "mathbb":
         return letters((c) => BB[c])
@@ -158,7 +187,12 @@ export function parse(tex: string, macros: Record<string, string> = {}): Parsed 
           unsupported.add("\\binom")
           return undefined
         }
-        return { t: "frac", num: conv(n.numer)!, den: conv(n.denom)!, size: n.size === "display" ? "d" : n.size === "text" ? "t" : undefined }
+        return {
+          t: "frac",
+          num: conv(n.numer)!,
+          den: conv(n.denom)!,
+          size: n.size === "display" ? "d" : n.size === "text" ? "t" : undefined,
+        }
       case "sqrt":
         if (n.index) unsupported.add("\\sqrt[n]")
         return { t: "sqrt", body: conv(n.body)! }
@@ -178,7 +212,10 @@ export function parse(tex: string, macros: Record<string, string> = {}): Parsed 
         return { t: "delim", left: left ?? "", right: right ?? "", body }
       }
       case "array": {
-        const align = (n.cols ?? []).filter((c: K) => c.type === "align").map((c: K) => c.align).join("")
+        const align = (n.cols ?? [])
+          .filter((c: K) => c.type === "align")
+          .map((c: K) => c.align)
+          .join("")
         const rows: Node[][] = n.body.map((r: K[]) => r.map((c) => conv(c) ?? { t: "list", items: [] }))
         if (n.hLinesBeforeRow?.some((l: unknown[]) => l.length)) unsupported.add("\\hline")
         return { t: "array", rows, left: "", right: "", align: align || "c", aligned: n.colSeparationType === "align" }

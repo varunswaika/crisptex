@@ -54,8 +54,8 @@ export function delimiter(ch: string, h: number, top: number): Glyph | undefined
     case "⌉": {
       const b = blank(3, h, top)
       for (let y = 0; y < h; y++) b.set(0, y)
-      if (ch === "[" || ch === "]" || ch === "⌈" || ch === "⌉") b.set(1, 0), b.set(2, 0)
-      if (ch === "[" || ch === "]" || ch === "⌊" || ch === "⌋") b.set(1, h - 1), b.set(2, h - 1)
+      if (ch === "[" || ch === "]" || ch === "⌈" || ch === "⌉") (b.set(1, 0), b.set(2, 0))
+      if (ch === "[" || ch === "]" || ch === "⌊" || ch === "⌋") (b.set(1, h - 1), b.set(2, h - 1))
       return ch === "[" || ch === "⌊" || ch === "⌈" ? b.glyph() : mirror(b.glyph())
     }
     case "{":
@@ -64,7 +64,7 @@ export function delimiter(ch: string, h: number, top: number): Glyph | undefined
       const b = blank(w, h, top)
       const mid = Math.floor((h - 1) / 2)
       const hook = w - 2
-      for (let x = hook; x < w; x++) b.set(x, 0), b.set(x, h - 1)
+      for (let x = hook; x < w; x++) (b.set(x, 0), b.set(x, h - 1))
       for (let y = 1; y < h - 1; y++) if (y !== mid) b.set(hook - 1, y)
       for (let x = 0; x < hook - 1; x++) b.set(x, mid)
       return ch === "{" ? b.glyph() : mirror(b.glyph())
@@ -88,7 +88,7 @@ export function delimiter(ch: string, h: number, top: number): Glyph | undefined
     }
     case "‖": {
       const b = blank(3, h, top)
-      for (let y = 0; y < h; y++) b.set(0, y), b.set(2, y)
+      for (let y = 0; y < h; y++) (b.set(0, y), b.set(2, y))
       return b.glyph()
     }
   }
@@ -118,9 +118,9 @@ export function bigOperator(ch: string, axis: number): Glyph | undefined {
     case "∑": {
       const w = 9
       const b = blank(w, h, top)
-      for (let x = 0; x < w; x++) b.set(x, 0), b.set(x, h - 1)
-      b.set(w - 1, 1), b.set(w - 1, h - 2)
-      b.set(0, 1), b.set(0, h - 2)
+      for (let x = 0; x < w; x++) (b.set(x, 0), b.set(x, h - 1))
+      ;(b.set(w - 1, 1), b.set(w - 1, h - 2))
+      ;(b.set(0, 1), b.set(0, h - 2))
       for (let i = 0; i <= 5; i++) {
         b.set(1 + i, 1 + i)
         b.set(1 + i, h - 2 - i)
@@ -131,26 +131,26 @@ export function bigOperator(ch: string, axis: number): Glyph | undefined {
       const w = 9
       const b = blank(w, h, top)
       for (let x = 0; x < w; x++) b.set(x, 0)
-      for (let y = 0; y < h; y++) b.set(1, y), b.set(w - 2, y)
-      b.set(0, h - 1), b.set(2, h - 1), b.set(w - 1, h - 1), b.set(w - 3, h - 1)
+      for (let y = 0; y < h; y++) (b.set(1, y), b.set(w - 2, y))
+      ;(b.set(0, h - 1), b.set(2, h - 1), b.set(w - 1, h - 1), b.set(w - 3, h - 1))
       return b.glyph()
     }
     case "∫": {
       const tall = 15
       const b = blank(5, tall, axis + 7)
-      b.set(3, 0), b.set(4, 0)
+      ;(b.set(3, 0), b.set(4, 0))
       b.set(2, 1)
       for (let y = 1; y < tall - 1; y++) b.set(2, y)
       b.set(2, tall - 2)
-      b.set(0, tall - 1), b.set(1, tall - 1)
+      ;(b.set(0, tall - 1), b.set(1, tall - 1))
       return b.glyph()
     }
     case "⋃":
     case "⋂": {
       const w = 9
       const b = blank(w, h, top)
-      for (let y = 0; y < h - 2; y++) b.set(0, y), b.set(w - 1, y)
-      b.set(1, h - 2), b.set(w - 2, h - 2)
+      for (let y = 0; y < h - 2; y++) (b.set(0, y), b.set(w - 1, y))
+      ;(b.set(1, h - 2), b.set(w - 2, h - 2))
       for (let x = 2; x < w - 2; x++) b.set(x, h - 1)
       return ch === "⋃" ? b.glyph() : flip(b.glyph(), top)
     }
@@ -160,7 +160,12 @@ export function bigOperator(ch: string, axis: number): Glyph | undefined {
 
 /** An accent `w` pixels wide at most (bars take the full width). */
 export function accentGlyph(kind: string, w: number): Glyph | undefined {
-  const rows = (...r: string[]): Glyph => ({ rows: r.map((s) => [...s].map((c) => c === "#")), top: 0, w: r[0].length, h: r.length })
+  const rows = (...r: string[]): Glyph => ({
+    rows: r.map((s) => [...s].map((c) => c === "#")),
+    top: 0,
+    w: r[0].length,
+    h: r.length,
+  })
   switch (kind) {
     case "overline":
     case "underline":

@@ -47,7 +47,11 @@ export const GOLDEN: [string, string, boolean?][] = [
   ["integral", "\\int_0^1 x^2 \\, dx = \\frac{1}{3}", true],
   ["quadratic", "x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}", true],
   ["cases", "|x| = \\begin{cases} x & x \\ge 0 \\\\ -x & x < 0 \\end{cases}", true],
-  ["tall-brackets", "\\left( \\frac{a}{b} \\right) \\left[ \\frac{1}{2} \\right] \\left\\langle x, y \\right\\rangle", true],
+  [
+    "tall-brackets",
+    "\\left( \\frac{a}{b} \\right) \\left[ \\frac{1}{2} \\right] \\left\\langle x, y \\right\\rangle",
+    true,
+  ],
   ["greek", "\\alpha\\beta\\gamma\\delta\\varepsilon\\zeta\\eta\\theta\\lambda\\mu\\pi\\sigma\\phi\\omega"],
   ["greek-caps", "\\Gamma\\Delta\\Theta\\Lambda\\Xi\\Pi\\Sigma\\Phi\\Psi\\Omega"],
   ["confusables", "\\in\\ \\varepsilon\\quad \\subset\\ \\subseteq\\quad x\\ \\times\\quad 0\\ O\\quad l\\ 1\\ I"],

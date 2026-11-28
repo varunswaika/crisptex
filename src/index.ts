@@ -105,7 +105,13 @@ export function bitmapSvg(b: Bitmap, scale = 3): string {
 }
 
 /** Draw a bitmap onto a 2D canvas at (x, y), top-left, in the current fill style. */
-export function drawBitmap(ctx: { fillRect(x: number, y: number, w: number, h: number): void }, b: Bitmap, x = 0, y = 0, scale = 1) {
+export function drawBitmap(
+  ctx: { fillRect(x: number, y: number, w: number, h: number): void },
+  b: Bitmap,
+  x = 0,
+  y = 0,
+  scale = 1,
+) {
   const k = scaleOf(scale)
   for (let r = 0; r < b.h; r++) {
     let c = 0
@@ -190,7 +196,8 @@ export function toSvg(tex: string, opts: Options = {}): string {
 const STYLE_WRAP = "position:relative;display:inline-block;line-height:0;white-space:nowrap;"
 const STYLE_DISPLAY = "display:block;text-align:center;margin:1em 0;"
 // Visually hidden but read by screen readers.
-const STYLE_SR = "position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;user-select:none;-webkit-user-select:none;"
+const STYLE_SR =
+  "position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;user-select:none;-webkit-user-select:none;"
 // Transparent, selectable text laid over the pixels: selecting the formula copies its TeX.
 const STYLE_COPY =
   "position:absolute;inset:0;color:transparent;overflow:hidden;font-size:1px;line-height:1px;white-space:pre;user-select:all;-webkit-user-select:all;"

@@ -6,7 +6,10 @@ import { ITALIC_OF, type Glyph } from "../src/glyphs.ts"
 const key = (g: Glyph) => `${g.top}|` + g.rows.map((r) => r.map((b) => (b ? "#" : ".")).join("")).join("/")
 
 test("every glyph is a clean rectangle", () => {
-  for (const [set, glyphs] of [["text", TEXT], ["script", SCRIPT_GLYPHS]] as const)
+  for (const [set, glyphs] of [
+    ["text", TEXT],
+    ["script", SCRIPT_GLYPHS],
+  ] as const)
     for (const [ch, g] of Object.entries(glyphs)) {
       assert.equal(g.rows.length, g.h, `${set} ${ch} height`)
       for (const r of g.rows) assert.equal(r.length, g.w, `${set} ${ch} ragged`)
@@ -20,8 +23,19 @@ test("every command has a glyph", () => {
 
 test("confusable pairs are drawn differently", () => {
   const pairs: [string, string][] = [
-    ["∈", "ε"], ["⊂", "⊆"], ["−", "-"], ["×", ITALIC_OF.x], ["0", "O"], ["l", "1"], ["1", "I"], ["l", "I"],
-    [ITALIC_OF.l, "1"], ["∣", "|"], ["·", "."], ["∪", "⊔"], ["◇", "□"],
+    ["∈", "ε"],
+    ["⊂", "⊆"],
+    ["−", "-"],
+    ["×", ITALIC_OF.x],
+    ["0", "O"],
+    ["l", "1"],
+    ["1", "I"],
+    ["l", "I"],
+    [ITALIC_OF.l, "1"],
+    ["∣", "|"],
+    ["·", "."],
+    ["∪", "⊔"],
+    ["◇", "□"],
   ]
   for (const [a, b] of pairs) {
     assert.ok(TEXT[a] && TEXT[b], `missing ${a} or ${b}`)

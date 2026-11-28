@@ -9,7 +9,15 @@ import remarkPixelMath from "../src/remark.ts"
 
 const run = async (md: string, opts = {}, data: Record<string, unknown> = {}) => {
   const file = { value: md, data } as never
-  return String(await unified().use(remarkParse).use(remarkMath).use(remarkPixelMath, opts).use(remarkRehype).use(rehypeStringify).process(file))
+  return String(
+    await unified()
+      .use(remarkParse)
+      .use(remarkMath)
+      .use(remarkPixelMath, opts)
+      .use(remarkRehype)
+      .use(rehypeStringify)
+      .process(file),
+  )
 }
 
 test("$$pixel blocks become pixels; other maths is left for KaTeX", async () => {

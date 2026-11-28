@@ -1,0 +1,9 @@
+node_modules/
+dist/
+demo/
+docs/
+font/
+tests/snapshots/
+package-lock.json
+*.md
+kp-tmp.mjs

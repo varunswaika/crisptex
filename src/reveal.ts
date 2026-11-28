@@ -27,7 +27,10 @@ export function renderIn(root: ParentNode, opts: Omit<Options, "display"> = {}) 
     span.innerHTML = (t.nodeValue ?? "")
       .replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!)
       .replace(/\$\$pixel([\s\S]*?)\$\$/g, (_, tex: string) =>
-        toHtml(tex.trim().replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&"), { ...opts, display: true }),
+        toHtml(tex.trim().replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&"), {
+          ...opts,
+          display: true,
+        }),
       )
     t.replaceWith(...span.childNodes)
   }

@@ -31,7 +31,10 @@ export interface Glyph {
 function parse(src: string): Record<string, Glyph> {
   const out: Record<string, Glyph> = {}
   for (const block of src.trim().split(/\n\s*\n/)) {
-    const lines = block.trim().split("\n").map((l) => l.trim())
+    const lines = block
+      .trim()
+      .split("\n")
+      .map((l) => l.trim())
     const head = lines[0]
     const sp = head.lastIndexOf(" ")
     const key = head.slice(0, sp)
@@ -2807,7 +2810,6 @@ z 3
 #.
 `
 
-
 // ---------------------------------------------------------------------------
 // Text size: calligraphic capitals, for \\mathcal (languages, sets of sets)
 // ---------------------------------------------------------------------------
@@ -3334,7 +3336,22 @@ export const TEXT: Record<string, Glyph> = {
   ...parse(CAL),
   ...parse(EXTRA),
 }
-for (const [g, l] of Object.entries({ Α: "A", Β: "B", Ε: "E", Ζ: "Z", Η: "H", Ι: "I", Κ: "K", Μ: "M", Ν: "N", Ο: "O", Ρ: "P", Τ: "T", Χ: "X", ο: "o" }))
+for (const [g, l] of Object.entries({
+  Α: "A",
+  Β: "B",
+  Ε: "E",
+  Ζ: "Z",
+  Η: "H",
+  Ι: "I",
+  Κ: "K",
+  Μ: "M",
+  Ν: "N",
+  Ο: "O",
+  Ρ: "P",
+  Τ: "T",
+  Χ: "X",
+  ο: "o",
+}))
   TEXT[g] ??= TEXT[l]
 
 /** Script-size glyphs. */
@@ -3352,7 +3369,16 @@ export const ITALIC_OF: Record<string, string> = Object.fromEntries(
 /** Calligraphic capitals by their plain letter (𝒜 for A). */
 export const CAL_OF: Record<string, string> = Object.fromEntries(
   [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map((c) => {
-    const holes: Record<string, number> = { B: 0x212c, E: 0x2130, F: 0x2131, H: 0x210b, I: 0x2110, L: 0x2112, M: 0x2133, R: 0x211b }
+    const holes: Record<string, number> = {
+      B: 0x212c,
+      E: 0x2130,
+      F: 0x2131,
+      H: 0x210b,
+      I: 0x2110,
+      L: 0x2112,
+      M: 0x2133,
+      R: 0x211b,
+    }
     return [c, String.fromCodePoint(holes[c] ?? 0x1d49c + c.charCodeAt(0) - 65)]
   }),
 )

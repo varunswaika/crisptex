@@ -14,6 +14,7 @@ import { accentGlyph, bigOperator, delimiter, radical } from "./shapes.ts"
 // ---------------------------------------------------------------------------
 
 /** TeX command to symbol. */
+// prettier-ignore
 export const COMMANDS: Record<string, string> = {
   forall: "∀", exists: "∃", nexists: "∄", neg: "¬", lnot: "¬", land: "∧", wedge: "∧", lor: "∨", vee: "∨",
   to: "→", rightarrow: "→", leftarrow: "←", gets: "←", leftrightarrow: "↔", longrightarrow: "⟶",
@@ -104,7 +105,14 @@ export type Style = "d" | "t" | "s"
 const empty = (cls: Cls = "ord"): Box => ({ w: 0, a: 0, d: 0, glyphs: [], bars: [], cls })
 
 function glyphBox(g: Glyph, cls: Cls): Box {
-  return { w: g.w, a: Math.max(0, g.top + 1), d: Math.max(0, g.h - g.top - 1), glyphs: [{ g, x: 0, y: 0 }], bars: [], cls }
+  return {
+    w: g.w,
+    a: Math.max(0, g.top + 1),
+    d: Math.max(0, g.h - g.top - 1),
+    glyphs: [{ g, x: 0, y: 0 }],
+    bars: [],
+    cls,
+  }
 }
 
 /** Put b into a at (dx, dy). */
@@ -181,10 +189,12 @@ function hlist(items: Node[], s: Style): Box {
     if (b.cls === "bin" && (prev === undefined || ["bin", "op", "rel", "open", "punct"].includes(prev))) b.cls = "ord"
     prev = b.cls
   }
-  if (prev === "bin") for (let i = boxes.length - 1; i >= 0; i--) if (boxes[i].cls === "bin") {
-    boxes[i].cls = "ord"
-    break
-  }
+  if (prev === "bin")
+    for (let i = boxes.length - 1; i >= 0; i--)
+      if (boxes[i].cls === "bin") {
+        boxes[i].cls = "ord"
+        break
+      }
   const out = empty()
   let x = 0
   let last: Box | undefined
@@ -347,7 +357,8 @@ function arrayBox(n: Extract<Node, { t: "array" }>, s: Style): Box {
     })
     top -= rowA[i] + rowD[i] + rowGap
   })
-  body.w = colW.reduce((t, v) => t + v, 0) + colW.slice(1).reduce((t, _, j) => t + (n.aligned && j % 2 === 0 ? 0 : colGap), 0)
+  body.w =
+    colW.reduce((t, v) => t + v, 0) + colW.slice(1).reduce((t, _, j) => t + (n.aligned && j % 2 === 0 ? 0 : colGap), 0)
   if (!n.left && !n.right) return body
   // A pixel of air inside the brackets.
   const padded = empty("inner")
@@ -376,7 +387,7 @@ export function layoutNode(n: Node, s: Style): Box {
     case "sqrt":
       return sqrtBox(n, s)
     case "op": {
-      const g = s === "d" ? bigOperator(n.ch, axisOf(s)) ?? TEXT[n.ch] : TEXT[n.ch]
+      const g = s === "d" ? (bigOperator(n.ch, axisOf(s)) ?? TEXT[n.ch]) : TEXT[n.ch]
       return glyphBox(g, "op")
     }
     case "word":
