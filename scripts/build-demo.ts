@@ -18,7 +18,7 @@ cpSync(join(root, "demo/shell"), join(out, "shell"), { recursive: true })
 writeFileSync(join(out, "index.html"), readFileSync(join(root, "demo/index.html"), "utf8").replaceAll("./dist/", "./"))
 
 // Banner: the engine drawing itself, ink on cream, with a sunflower rule.
-const art = render("\\text{TeX} \\to \\text{pixels}\\quad \\forall \\varepsilon > 0\; \\exists \\delta > 0").bitmap!
+const art = render("\\text{TeX} \\to \\text{pixels}\\quad \\forall \\varepsilon > 0; \\exists \\delta > 0").bitmap!
 const pad = 6
 const W = art.w + pad * 2
 const H = art.h + pad * 2 + 3

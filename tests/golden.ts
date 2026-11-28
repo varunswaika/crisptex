@@ -1,7 +1,7 @@
 /** Lesson formulas the renderer must draw in pixels. Name, TeX, display style. */
 export const GOLDEN: [string, string, boolean?][] = [
   // Logic and proofs
-  ["forall-exists", "\\forall x\\, \\exists y\; (x < y)"],
+  ["forall-exists", "\\forall x\\, \\exists y; (x < y)"],
   ["implication", "\\neg(p \\land q) \\Leftrightarrow \\neg p \\lor \\neg q"],
   ["entails", "\\Gamma \\vdash \\varphi \\implies \\Gamma \\models \\varphi"],
   ["induction", "P(0) \\land \\forall k\\,(P(k) \\to P(k+1)) \\Rightarrow \\forall n\\, P(n)"],

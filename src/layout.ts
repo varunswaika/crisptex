@@ -237,7 +237,7 @@ function scripts(n: Extract<Node, { t: "scripts" }>, s: Style): Box {
   const isSmall = s === "s"
   const x = base.w + (isOp && baseNode.t === "op" && baseNode.ch === "∫" ? 0 : 1)
   let up = isSmall ? 3 : Math.max(4, base.a - 3)
-  let down = isSmall ? 1 : Math.max(2, base.d - 1)
+  const down = isSmall ? 1 : Math.max(2, base.d - 1)
   if (sup && sub) {
     // Keep one clear row between them.
     const clash = up - sup.d - (-down + sub.a - 1)
