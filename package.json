@@ -1,5 +1,5 @@
 {
-  "name": "pixelmath",
+  "name": "crisptex",
   "version": "0.1.0",
   "private": true,
   "description": "TeX maths drawn as pixel art: hand-drawn bitmap glyphs, whole-pixel layout, crisp SVG or canvas. Parsed by KaTeX.",

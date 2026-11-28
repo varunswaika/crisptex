@@ -1,18 +1,18 @@
 <p align="center"><img src="docs/banner.svg" alt="TeX to pixels: for all epsilon greater than 0, there exists delta greater than 0" width="100%"></p>
 
-# pixelmath
+# crisptex
 
 Write normal TeX and get the maths back as pixel art. KaTeX parses the TeX. Hand-drawn bitmap glyphs draw it on one integer grid, and every art pixel lands on a whole number of screen pixels, so edges stay crisp at any scale.
 
 ```js
-import { toHtml } from "pixelmath"
+import { toHtml } from "crisptex"
 
 toHtml("\\delta(q, a) = (q', b, R)", { scale: 3 })
 ```
 
-[Try the live demo](https://varunswaika.github.io/pixelmath/): type TeX on the left and see pixels on the right.
+[Try the live demo](https://varunswaika.github.io/crisptex/): type TeX on the left and see pixels on the right.
 
-> **Status:** pre-release. The package name is not final and nothing is on npm yet.
+> **Status:** pre-release. Nothing is on npm yet.
 
 ## What you get
 
@@ -26,17 +26,17 @@ Each formula comes out as an SVG, hidden from screen readers. KaTeX's MathML sit
 ## Install
 
 ```sh
-npm install pixelmath katex
+npm install crisptex katex
 ```
 
-KaTeX is a peer dependency. React is optional and only needed for `pixelmath/react`.
+KaTeX is a peer dependency. React is optional and only needed for `crisptex/react`.
 
 ## Use it
 
 ### In HTML strings
 
 ```js
-import { toHtml, toSvg } from "pixelmath"
+import { toHtml, toSvg } from "crisptex"
 
 toHtml("\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}", { display: true, scale: 4 })
 toSvg("x^2") // the bare SVG, no wrapper
@@ -51,7 +51,7 @@ toSvg("x^2") // the bare SVG, no wrapper
 ### In React
 
 ```jsx
-import { PixelMath } from "pixelmath/react"
+import { PixelMath } from "crisptex/react"
 
 <PixelMath tex="\Box(\mathit{req} \to \Diamond \mathit{grant})" />
 ```
@@ -59,9 +59,9 @@ import { PixelMath } from "pixelmath/react"
 ### In plain HTML
 
 ```html
-<script type="module" src="https://esm.sh/pixelmath/element"></script>
-<pixel-math>\forall x\, \exists y\; (x < y)</pixel-math>
-<pixel-math display scale="4" tex="\int_0^1 x^2\,dx"></pixel-math>
+<script type="module" src="https://esm.sh/crisptex/element"></script>
+<crisp-tex>\forall x\, \exists y\; (x < y)</crisp-tex>
+<crisp-tex display scale="4" tex="\int_0^1 x^2\,dx"></crisp-tex>
 ```
 
 ### In Markdown or MDX
@@ -78,7 +78,7 @@ To draw every formula in a file, put `pixelMath: true` in its frontmatter. To dr
 
 ```js
 import remarkMath from "remark-math"
-import remarkPixelMath from "pixelmath/remark"
+import remarkPixelMath from "crisptex/remark"
 
 export default { markdown: { remarkPlugins: [remarkMath, [remarkPixelMath, { scale: 3 }]] } }
 ```
@@ -86,17 +86,17 @@ export default { markdown: { remarkPlugins: [remarkMath, [remarkPixelMath, { sca
 ### In reveal.js
 
 ```js
-import PixelMath from "pixelmath/reveal"
+import PixelMath from "crisptex/reveal"
 
 Reveal.initialize({ plugins: [PixelMath], pixelMath: { scale: 4 } })
 ```
 
-Write `<span class="pixel-math">x^2</span>` for inline maths, `<div class="pixel-math">…</div>` for display maths, or `$$pixel … $$` in slide text.
+Write `<span class="crisp-tex">x^2</span>` for inline maths, `<div class="crisp-tex">…</div>` for display maths, or `$$pixel … $$` in slide text.
 
 ### On a canvas
 
 ```js
-import { render, drawBitmap } from "pixelmath"
+import { render, drawBitmap } from "crisptex"
 
 const { bitmap } = render("e^{i\\pi} + 1 = 0")
 ctx.fillStyle = "#3b2a1a"
@@ -185,7 +185,7 @@ Built-in macros for theory of computation: `\blank` (⊔), `\head` (▾), `\Lmov
 If a formula uses something the pixels cannot draw, such as `\binom` or `\sqrt[3]{x}`, the whole formula falls back to KaTeX's normal output. Outside production, the console names the missing commands once per formula:
 
 ```
-[pixel-math] KaTeX fallback for "\\binom{n}{k}": unsupported \binom
+[crisptex] KaTeX fallback for "\\binom{n}{k}": unsupported \binom
 ```
 
 Invalid TeX falls back the same way instead of throwing. Call `render()` to check a formula without rendering it: `ok` is `false` and `unsupported` lists the missing commands.
@@ -203,7 +203,7 @@ Pixel maths suits display formulas, diagrams, slides and game-like scenes. In ru
 
 ## The font
 
-`font/pixelmath.ttf` and `font/pixelmath.woff` hold every text-size glyph. One art pixel is 100 units and the em is 11 pixels, so set the font size to a multiple of 11px (11, 22, 33) for exact pixels. Use `image-rendering: pixelated` on canvases, and turn off font smoothing if your platform allows it.
+`font/crisptex.ttf` and `font/crisptex.woff` hold every text-size glyph. One art pixel is 100 units and the em is 11 pixels, so set the font size to a multiple of 11px (11, 22, 33) for exact pixels. Use `image-rendering: pixelated` on canvases, and turn off font smoothing if your platform allows it.
 
 ## How it differs from other projects
 
@@ -213,6 +213,15 @@ Pixel maths suits display formulas, diagrams, slides and game-like scenes. In ru
 - [hfmath](https://github.com/LingDong-/hfmath) draws LaTeX with single-line Hershey fonts: vector strokes, not a pixel grid.
 
 This project uses KaTeX's parser instead of its own, so it accepts the same TeX as KaTeX and falls back to KaTeX cleanly.
+
+## Tests
+
+Needs Node 22.18 or newer.
+
+```sh
+npm install
+npm test
+```
 
 ## Licence
 

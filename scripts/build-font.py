@@ -70,7 +70,7 @@ def outlines(rows, top):
 
 def main():
     src, outdir = Path(sys.argv[1]), Path(sys.argv[2])
-    family = sys.argv[3] if len(sys.argv) > 3 else "Pixelmath"
+    family = sys.argv[3] if len(sys.argv) > 3 else "Crisptex"
     data = json.loads(src.read_text())
     names, cmap, glyphs, metrics = [".notdef", "space"], {32: "space"}, {}, {}
 

@@ -11,6 +11,6 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - Output as SVG, canvas or a raw bitmap, at whole-number scales.
 - Accessible HTML: hidden MathML for screen readers, and the TeX as invisible text so copying gives the source.
 - KaTeX fallback, with a development warning that lists unsupported commands.
-- React component, `<pixel-math>` custom element, remark plugin and reveal.js plugin.
+- React component, `<crisp-tex>` custom element, remark plugin and reveal.js plugin.
 - Bitmap font in TTF and WOFF, under the SIL Open Font License 1.1.
 - Golden snapshot tests for 45 formulas, and glyph checks for confusable pairs.

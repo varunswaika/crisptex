@@ -2,14 +2,14 @@
  * A custom element, for plain HTML.
  *
  *   <script type="module">import "PACKAGE/element"</script>
- *   <pixel-math>\delta(q,a)=(q',b,R)</pixel-math>
- *   <pixel-math display scale="4" tex="\sum_{i=1}^n i"></pixel-math>
+ *   <crisp-tex>\delta(q,a)=(q',b,R)</crisp-tex>
+ *   <crisp-tex display scale="4" tex="\sum_{i=1}^n i"></crisp-tex>
  */
 import { toHtml } from "./index.ts"
 
 const Base = (globalThis.HTMLElement ?? class {}) as typeof HTMLElement
 
-export class PixelMathElement extends Base {
+export class CrispTexElement extends Base {
   static observedAttributes = ["tex", "display", "scale"]
   #source: string | undefined
 
@@ -29,4 +29,4 @@ export class PixelMathElement extends Base {
   }
 }
 
-if (globalThis.customElements && !customElements.get("pixel-math")) customElements.define("pixel-math", PixelMathElement)
+if (globalThis.customElements && !customElements.get("crisp-tex")) customElements.define("crisp-tex", CrispTexElement)

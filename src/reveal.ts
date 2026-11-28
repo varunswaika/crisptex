@@ -1,5 +1,5 @@
 /**
- * reveal.js plugin. Draws `<span class="pixel-math">` and `<div class="pixel-math">`
+ * reveal.js plugin. Draws `<span class="crisp-tex">` and `<div class="crisp-tex">`
  * elements in pixels (div means display style), plus `$$pixel ... $$` in slide text.
  *
  *   import PixelMath from "PACKAGE/reveal"
@@ -34,7 +34,7 @@ export function renderIn(root: ParentNode, opts: Omit<Options, "display"> = {}) 
 }
 
 const PixelMath = () => ({
-  id: "pixel-math",
+  id: "crisp-tex",
   init(deck: Deck) {
     renderIn(deck.getRevealElement(), deck.getConfig().pixelMath)
   },

@@ -56,7 +56,7 @@ The font build needs Python 3 with `fontTools`, plus Pillow for the check. Insta
 
 ```sh
 npm run font
-python3 scripts/check-font.py font/glyphs.json font/pixelmath.ttf
+python3 scripts/check-font.py font/glyphs.json font/crisptex.ttf
 ```
 
 ## Pull requests

@@ -156,7 +156,7 @@ export function toHtml(tex: string, opts: Options = {}): string {
     const key = r.unsupported.join(", ")
     if (isDev() && !warned.has(tex)) {
       warned.add(tex)
-      console.warn(`[pixel-math] KaTeX fallback for ${JSON.stringify(tex)}: unsupported ${key}`)
+      console.warn(`[crisptex] KaTeX fallback for ${JSON.stringify(tex)}: unsupported ${key}`)
     }
     const html = katex.renderToString(tex, {
       displayMode: !!opts.display,

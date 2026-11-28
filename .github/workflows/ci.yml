@@ -34,4 +34,4 @@ jobs:
       - run: pip install fonttools pillow
       - run: node scripts/dump-glyphs.ts > font/glyphs.json
       - run: python3 scripts/build-font.py font/glyphs.json /tmp/font
-      - run: python3 scripts/check-font.py font/glyphs.json /tmp/font/pixelmath.ttf
+      - run: python3 scripts/check-font.py font/glyphs.json /tmp/font/crisptex.ttf

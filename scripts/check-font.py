@@ -1,6 +1,6 @@
 """Check the font draws every glyph exactly like its source bitmap, at 11px and 33px.
 
-    python3 scripts/check-font.py font/glyphs.json font/pixelmath.ttf
+    python3 scripts/check-font.py font/glyphs.json font/crisptex.ttf
 """
 import json
 import sys
