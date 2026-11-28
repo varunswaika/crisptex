@@ -61,6 +61,12 @@ npm run font
 python3 scripts/check-font.py font/glyphs.json font/crisptex.ttf
 ```
 
+## Release
+
+1. Set the new version in `package.json` and `package-lock.json` (`npm version --no-git-tag-version <version>`), and add it to CHANGELOG.md.
+2. Commit, then tag and push: `git tag v<version> && git push origin main v<version>`.
+3. The Release workflow checks the tag matches `package.json`, runs `make check` and publishes to npm. npm trusts this workflow directly (trusted publishing), so no token is needed.
+
 ## Pull requests
 
 Keep each pull request to one change, with tests. By contributing, you agree that your code is released under the MIT License and your glyphs under the SIL Open Font License 1.1.

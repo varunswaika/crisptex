@@ -8,6 +8,8 @@ Write normal TeX and get the maths back as crisp pixel art, as SVG or on a canva
 
 [The live demo](https://varunswaika.github.io/crisptex/): type TeX on the left and see pixels on the right.
 
+Install it [from npm](https://www.npmjs.com/package/crisptex):
+
 ```sh
 npm install crisptex katex
 ```
