@@ -22,9 +22,8 @@ You need Node 22.18 or newer.
 
 ```sh
 npm install
-npm test        # the renderer tests
-npm run build   # the package, into dist/
-npm run demo    # the demo site, into demo/dist/
+make check      # types, lint, tests and the package build
+make demo       # the demo site, into demo/dist/
 ```
 
 Code: MIT. Glyphs and font: SIL Open Font License 1.1, see [font/OFL.txt](font/OFL.txt).

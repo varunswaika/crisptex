@@ -11,6 +11,8 @@ npm install
 npm test
 ```
 
+Run `make check` before you push: types, ESLint, Prettier, tests and the build. `npm run format` fixes the formatting.
+
 ## Preview a formula
 
 ```sh
