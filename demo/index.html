@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>crisptex: TeX in, pixels out</title>
+<meta name="description" content="Type TeX and see it drawn as crisp pixel art.">
+<meta name="project" content="crisptex">
+<link rel="stylesheet" href="./shell/shell.css">
+<script type="module" src="./shell/shell.js"></script>
 <link rel="stylesheet" href="./dist/katex/katex.min.css">
 <script type="importmap">{ "imports": { "katex": "./dist/katex/katex.mjs" } }</script>
 <style>
   :root { --cream: #fffbf0; --ink: #3b2a1a; --soft: #7a6450; --line: #e8dcc4; --sun: #ffd966; --blue: #bfe0f5; --mint: #c8ecd6; --pink: #f8d3dc; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--cream); color: var(--ink); font: 18px/1.5 system-ui, sans-serif; }
+  body { margin: 0; }
   main { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
   h1 { margin: 0 0 4px; }
   h2 { font-size: 1.1rem; margin: 40px 0 8px; }
@@ -17,7 +21,7 @@
   .banner { margin: 8px 0 20px; color: var(--ink); }
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   @media (max-width: 760px) { .row { grid-template-columns: 1fr; } }
-  textarea { width: 100%; min-height: 140px; padding: 12px; border: 3px solid var(--ink); background: #fff; color: var(--ink); font: 16px/1.4 ui-monospace, monospace; resize: vertical; }
+  textarea { width: 100%; min-height: 140px; padding: 12px; border: 3px solid var(--ink); background: #fff; color: var(--ink); font: 16px/1.4 var(--site-font-mono); resize: vertical; }
   .out { border: 3px solid var(--ink); background: #fff; min-height: 140px; padding: 16px; overflow: auto; display: grid; place-items: center; }
   .controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin: 12px 0; }
   .controls label { display: flex; gap: 6px; align-items: center; }
@@ -28,7 +32,7 @@
   .examples button { background: var(--blue); font-size: 0.85rem; }
   .compare td, .compare th { padding: 10px 12px; border-bottom: 2px solid var(--line); text-align: left; vertical-align: middle; }
   .compare th { font-weight: 600; font-size: 0.9rem; color: var(--soft); }
-  code { font-family: ui-monospace, monospace; font-size: 0.9em; background: var(--mint); padding: 1px 5px; }
+  code { font-family: var(--site-font-mono); font-size: 0.9em; background: var(--mint); padding: 1px 5px; }
   .pxm svg { image-rendering: pixelated; }
 </style>
 </head>

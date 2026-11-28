@@ -12,6 +12,7 @@ mkdirSync(join(out, "katex"), { recursive: true })
 for (const f of readdirSync(join(root, "dist"))) if (f.endsWith(".js")) cpSync(join(root, "dist", f), join(out, f))
 const katexDir = join(dirname(createRequire(import.meta.url).resolve("katex/package.json")), "dist")
 for (const f of ["katex.mjs", "katex.min.css", "fonts"]) cpSync(join(katexDir, f), join(out, "katex", f), { recursive: true })
+cpSync(join(root, "demo/shell"), join(out, "shell"), { recursive: true })
 // The page sits one level up in the source tree; in the built site its files are beside it.
 writeFileSync(join(out, "index.html"), readFileSync(join(root, "demo/index.html"), "utf8").replaceAll("./dist/", "./"))
 
