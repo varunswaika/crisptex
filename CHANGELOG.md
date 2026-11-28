@@ -2,6 +2,14 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.1.1] - 2026-11-28
+
+### Changed
+
+- Released from GitHub Actions by npm trusted publishing, with provenance.
+- Development dependencies updated within their versions. remark-math now shares the main KaTeX copy (GHSA-238p-pmpm-9mq7 affected the old one, in development only).
+- A security policy, contributing notes, and issue and pull request templates.
+
 ## [0.1.0] - 2026-11-28
 
 ### Added
