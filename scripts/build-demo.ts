@@ -1,4 +1,4 @@
-// Build the demo site into demo/dist, the README banner, and the README's command table.
+// Build the demo site into demo/dist, the README banner, and the command table in docs/usage.md.
 // Run `npm run build` first.
 import { cpSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
 import { createRequire } from "node:module"
@@ -40,6 +40,6 @@ const table =
   "| | | |\n|---|---|---|\n" +
   Array.from({ length: Math.ceil(cells.length / 3) }, (_, i) => `| ${cells.slice(i * 3, i * 3 + 3).join(" | ")} |`).join("\n") +
   "\n<!-- /commands -->"
-const readme = join(root, "README.md")
-writeFileSync(readme, readFileSync(readme, "utf8").replace(/<!-- commands -->[\s\S]*<!-- \/commands -->/, table))
-console.log("demo/dist, docs/banner.svg and the README table are up to date")
+const usage = join(root, "docs/usage.md")
+writeFileSync(usage, readFileSync(usage, "utf8").replace(/<!-- commands -->[\s\S]*<!-- \/commands -->/, table))
+console.log("demo/dist, docs/banner.svg and the docs/usage.md table are up to date")

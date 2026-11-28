@@ -48,7 +48,7 @@ git diff tests/snapshots
 1. Map the command to its character in `COMMANDS` in `src/layout.ts`.
 2. Draw the character in `src/glyphs.ts` if it has no glyph.
 3. Add a formula that uses it to `tests/golden.ts`.
-4. Run `npm run demo` to refresh the README table.
+4. Run `npm run demo` to refresh the command table in docs/usage.md.
 
 ## Rebuild the font
 
