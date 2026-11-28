@@ -2,11 +2,15 @@
 
 Write normal TeX and get the maths back as crisp pixel art, as SVG or on a canvas.
 
-<img src="docs/banner.svg" alt="TeX to pixels: for all epsilon greater than 0, there exists delta greater than 0" width="100%">
+<img src="https://raw.githubusercontent.com/varunswaika/crisptex/main/docs/banner.svg" alt="TeX to pixels: for all epsilon greater than 0, there exists delta greater than 0" width="100%">
 
 ## Try it
 
-[The live demo](https://varunswaika.github.io/crisptex/): type TeX on the left and see pixels on the right. Not on npm yet.
+[The live demo](https://varunswaika.github.io/crisptex/): type TeX on the left and see pixels on the right.
+
+```sh
+npm install crisptex katex
+```
 
 ```js
 import { toHtml } from "crisptex"
@@ -26,4 +30,4 @@ make check      # types, lint, tests and the package build
 make demo       # the demo site, into demo/dist/
 ```
 
-Code: MIT. Glyphs and font: SIL Open Font License 1.1, see [font/OFL.txt](font/OFL.txt).
+Code: MIT. Glyphs and font: SIL Open Font License 1.1, see [font/OFL.txt](https://github.com/varunswaika/crisptex/blob/main/font/OFL.txt).

@@ -1,9 +1,28 @@
 {
   "name": "crisptex",
   "version": "0.1.0",
-  "private": true,
   "description": "TeX maths drawn as pixel art: hand-drawn bitmap glyphs, whole-pixel layout, crisp SVG or canvas. Parsed by KaTeX.",
   "license": "MIT AND OFL-1.1",
+  "author": "Varun Agarwal",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/varunswaika/crisptex.git"
+  },
+  "homepage": "https://varunswaika.github.io/crisptex/",
+  "bugs": {
+    "url": "https://github.com/varunswaika/crisptex/issues"
+  },
+  "keywords": [
+    "katex",
+    "latex",
+    "tex",
+    "math",
+    "pixel-art",
+    "bitmap-font",
+    "svg",
+    "remark-plugin",
+    "reveal.js"
+  ],
   "type": "module",
   "sideEffects": [
     "./dist/element.js"
@@ -32,13 +51,13 @@
     "./font/*": "./font/*",
     "./package.json": "./package.json"
   },
+  "types": "./dist/index.d.ts",
+  "main": "./dist/index.js",
   "files": [
     "dist",
-    "font",
-    "LICENSE",
-    "font/OFL.txt",
-    "README.md",
-    "CHANGELOG.md"
+    "font/crisptex.ttf",
+    "font/crisptex.woff",
+    "font/OFL.txt"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
@@ -83,16 +102,5 @@
     "typescript": "^6.0.0",
     "typescript-eslint": "^8.74.0",
     "unified": "^11.0.0"
-  },
-  "keywords": [
-    "katex",
-    "latex",
-    "tex",
-    "math",
-    "pixel-art",
-    "bitmap-font",
-    "svg",
-    "remark-plugin",
-    "reveal.js"
-  ]
+  }
 }
