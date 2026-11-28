@@ -13,7 +13,7 @@ interface Deck {
 }
 
 export function renderIn(root: ParentNode, opts: Omit<Options, "display"> = {}) {
-  for (const el of root.querySelectorAll<HTMLElement>(".pixel-math:not([data-pxm-done])")) {
+  for (const el of root.querySelectorAll<HTMLElement>(".crisp-tex:not([data-pxm-done])")) {
     const display = el.tagName === "DIV" || el.hasAttribute("data-display")
     el.innerHTML = toHtml(el.dataset.tex ?? el.textContent ?? "", { ...opts, display })
     el.dataset.pxmDone = ""
