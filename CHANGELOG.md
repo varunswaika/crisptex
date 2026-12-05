@@ -2,6 +2,17 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.1.5] - 2026-12-05
+
+### Fixed
+
+- `font/crisptex.ttf` and `.woff` were built before the 0.1.4 italics and drew the old n, m, v, w and x. They are rebuilt from the glyph source. A test (`tests/font.test.ts`) and the CI font job now fail when the committed font and `src/glyphs.ts` disagree.
+- Script-size n, m, i, k, j and x are italic forms, with an entry stroke and an exit hook, as in cmmi7, since four rows cannot lean. Other script letters stay upright.
+
+### Changed
+
+- 8 golden snapshots changed.
+
 ## [0.1.4] - 2026-12-05
 
 Maths italic for every variable, and larger display operators.

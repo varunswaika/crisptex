@@ -130,7 +130,8 @@ const smaller = (s: Style): Style => (s === "d" ? "t" : "s")
 function lookup(ch: string, s: Style): Glyph | undefined {
   if (s === "s") {
     const plain = Object.entries(ITALIC_OF).find(([, v]) => v === ch)?.[0]
-    return SCRIPT_GLYPHS[plain ?? ch] ?? SCRIPT_GLYPHS[ch] ?? TEXT[ch]
+    // Script italics n, m, i, k, j and x are drawn with entry and exit strokes, as cmmi7 does.
+    return SCRIPT_GLYPHS[ch] ?? SCRIPT_GLYPHS[plain ?? ch] ?? TEXT[ch]
   }
   return TEXT[ch]
 }

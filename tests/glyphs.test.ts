@@ -118,3 +118,12 @@ test("no letter leans left, and the n and m family lean right", () => {
   }
   for (const c of "nmuhrwxvNMHK") assert.ok(lean(c) > lean(`\\mathrm{${c}}`), `${c} leans no more than upright`)
 })
+
+test("script-size n, m, i, k, j and x are italic forms, not the upright ones", () => {
+  for (const c of "nmikjx") {
+    const it = SCRIPT_GLYPHS[ITALIC_OF[c]]
+    assert.ok(it, `script italic ${c} is missing`)
+    assert.notDeepEqual(it.rows, SCRIPT_GLYPHS[c].rows, `script ${c} is upright`)
+  }
+  assert.notEqual(ink("a^n"), ink("a^{\\mathrm{n}}"))
+})

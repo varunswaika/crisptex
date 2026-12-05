@@ -39,3 +39,5 @@ jobs:
       - run: node scripts/dump-glyphs.ts > font/glyphs.json
       - run: python3 scripts/build-font.py font/glyphs.json /tmp/font
       - run: python3 scripts/check-font.py font/glyphs.json /tmp/font/crisptex.ttf
+      # The committed font must match the source too: run `npm run font` after editing glyphs.
+      - run: python3 scripts/check-font.py font/glyphs.json font/crisptex.ttf
