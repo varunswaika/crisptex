@@ -160,17 +160,39 @@ function wordBox(str: string, s: Style, cls: Cls): Box {
   return b
 }
 
+/**
+ * The TeXbook's spacing table (chapter 18): the row is the atom on the left,
+ * the column the atom on the right. 0 none, 1 thin, 2 medium, 3 thick. A
+ * negative entry is spaced in display and text styles only; NaN cannot arise.
+ */
+const N = NaN
+// prettier-ignore
+const SPACING: Record<Cls, number[]> = {
+  //         ord op bin rel open close punct inner
+  ord:   [0, 1, -2, -3, 0, 0, 0, -1],
+  op:    [1, 1, N, -3, 0, 0, 0, -1],
+  bin:   [-2, -2, N, N, -2, N, N, -2],
+  rel:   [-3, -3, N, 0, -3, 0, 0, -3],
+  open:  [0, 0, N, 0, 0, 0, 0, 0],
+  close: [0, 1, -2, -3, 0, 0, 0, -1],
+  punct: [-1, -1, N, -1, -1, -1, -1, -1],
+  inner: [-1, 1, -2, -3, -1, 0, -1, -1],
+}
+const CLASS_COLUMN: Cls[] = ["ord", "op", "bin", "rel", "open", "close", "punct", "inner"]
+/**
+ * Pixels for thin, medium and thick: 3, 4 and 5 mu at 11 pixels to the em are
+ * 1.8, 2.4 and 3.1. One pixel of the gap is ink gap that every pair keeps, so
+ * the extra space is one less than the rounded length for thin, and equal to
+ * it for medium and thick: 1, 2 and 3 on top of the 1 that hlist adds.
+ */
+const SPACE_PX = [0, 1, 2, 3]
+
 /** Extra pixels between two atoms, on top of the one-pixel gap. */
-function gap(l: Cls, r: Cls, s: Style): number {
-  const small = s === "s"
-  if (r === "punct" || l === "open" || r === "close") return 0
-  if (l === "punct") return small ? 0 : 2
-  if (l === "rel" || r === "rel") return small ? 1 : 3
-  if (l === "bin" || r === "bin") return small ? 0 : 2
-  if (l === "op" && (r === "ord" || r === "open" || r === "op")) return 1
-  if (r === "op") return 1
-  if (l === "inner" || r === "inner") return 1
-  return 0
+export function gap(l: Cls, r: Cls, s: Style): number {
+  const e = SPACING[l][CLASS_COLUMN.indexOf(r)]
+  if (!e) return 0
+  if (e < 0) return s === "s" ? 0 : SPACE_PX[-e]
+  return SPACE_PX[e]
 }
 
 function hlist(items: Node[], s: Style): Box {
@@ -182,19 +204,17 @@ function hlist(items: Node[], s: Style): Box {
     }
     boxes.push(layoutNode(n, s))
   }
-  // A binary sign with nothing on its left is unary.
-  let prev: Cls | undefined
+  // Appendix G rules 5 and 6: a binary sign with nothing on its left, or after an
+  // operator, relation, opening or punctuation, is ordinary; so is one before a
+  // relation, closing or punctuation.
+  let prev: Box | undefined
   for (const b of boxes) {
     if ((b as Box & { space?: boolean }).space) continue
-    if (b.cls === "bin" && (prev === undefined || ["bin", "op", "rel", "open", "punct"].includes(prev))) b.cls = "ord"
-    prev = b.cls
+    if (prev?.cls === "bin" && (b.cls === "rel" || b.cls === "close" || b.cls === "punct")) prev.cls = "ord"
+    if (b.cls === "bin" && (!prev || ["bin", "op", "rel", "open", "punct"].includes(prev.cls))) b.cls = "ord"
+    prev = b
   }
-  if (prev === "bin")
-    for (let i = boxes.length - 1; i >= 0; i--)
-      if (boxes[i].cls === "bin") {
-        boxes[i].cls = "ord"
-        break
-      }
+  if (prev?.cls === "bin") prev.cls = "ord"
   const out = empty()
   let x = 0
   let last: Box | undefined
@@ -211,7 +231,7 @@ function hlist(items: Node[], s: Style): Box {
   }
   out.w = Math.max(0, x)
   if (boxes.length === 1) out.cls = boxes[0].cls
-  else if (boxes.length) out.cls = "inner"
+  else if (boxes.length) out.cls = "ord"
   return out
 }
 
@@ -234,17 +254,37 @@ function scripts(n: Extract<Node, { t: "scripts" }>, s: Style): Box {
     return out
   }
   add(out, base, 0, 0)
-  const isSmall = s === "s"
+  const small = s === "s"
   const x = base.w + (isOp && baseNode.t === "op" && baseNode.ch === "∫" ? 0 : 1)
-  let up = isSmall ? 3 : Math.max(4, base.a - 3)
-  const down = isSmall ? 1 : Math.max(2, base.d - 1)
-  if (sup && sub) {
-    // Keep one clear row between them.
-    const clash = up - sup.d - (-down + sub.a - 1)
-    if (clash < 2) up += 2 - clash
+  // Appendix G rule 18, at 11 pixels to the em (cmsy10, and cmsy7 inside a script).
+  // 18a: a lone character has no drop; any other nucleus drops its scripts by its
+  // own height less sup_drop and depth plus sub_drop, taken at script size.
+  const lone = baseNode.t === "sym"
+  let u = lone ? 0 : base.a - (small ? 2 : 3)
+  let v = lone ? 0 : base.d + 1
+  const SUP = small ? 3 : s === "d" ? 5 : 4 // sup2 (sup1 in display)
+  const SUB1 = small ? 1 : 2
+  const SUB2 = small ? 2 : 3
+  const XQUARTER = 1 // a quarter of the x-height
+  if (sup && !sub)
+    u = Math.max(u, SUP, sup.d + XQUARTER) // 18c
+  else if (sub && !sup)
+    v = Math.max(v, SUB1, sub.a - Math.round(0.8 * 4.74)) // 18b
+  else if (sup && sub) {
+    // 18d and 18e: keep two pixels (4 theta) between the scripts, then the
+    // superscript's foot at least four fifths of an x-height up.
+    u = Math.max(u, SUP, sup.d + XQUARTER)
+    v = Math.max(v, SUB2)
+    const clear = u - sup.d - (sub.a - v)
+    if (clear < 2) v += 2 - clear
+    const psi = Math.round(0.8 * 4.74) - (u - sup.d)
+    if (psi > 0) {
+      u += psi
+      v -= psi
+    }
   }
-  if (sup) add(out, sup, x, up)
-  if (sub) add(out, sub, x, -down)
+  if (sup) add(out, sup, x, u)
+  if (sub) add(out, sub, x, -v)
   out.w = Math.max(base.w, x + Math.max(sup?.w ?? 0, sub?.w ?? 0))
   return out
 }

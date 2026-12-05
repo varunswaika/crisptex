@@ -10,7 +10,7 @@ import katex from "katex"
 import { layout, type Box } from "./layout.ts"
 import { parse, MACROS } from "./parse.ts"
 
-export { layout, layoutNode, COMMANDS, type Box, type Node } from "./layout.ts"
+export { layout, layoutNode, gap, COMMANDS, type Box, type Cls, type Node } from "./layout.ts"
 export { parse, MACROS } from "./parse.ts"
 export { TEXT, SCRIPT_GLYPHS, METRICS, type Glyph } from "./glyphs.ts"
 

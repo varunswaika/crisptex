@@ -32,6 +32,8 @@ make check    # types, ESLint and Prettier, tests, the package build
 make demo     # the demo site, into demo/dist/
 ```
 
+Layout is checked against TeX itself: `tests/tex-oracle.test.ts` holds the TeXbook's spacing table and the sub/superscript rules of Appendix G, with font values read from real TeX.
+
 CI runs make check on Node 22 and 24, and rebuilds the font to check it matches the glyphs.
 
 Releases: [CHANGELOG.md](https://github.com/varunswaika/crisptex/blob/main/CHANGELOG.md). Status: [STATUS.md](https://github.com/varunswaika/crisptex/blob/main/STATUS.md). MIT licence. The glyph drawings in `src/glyphs.ts` and the font files in `font/` are also under the SIL Open Font License 1.1 ([font/OFL.txt](https://github.com/varunswaika/crisptex/blob/main/font/OFL.txt)).
