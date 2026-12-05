@@ -28,11 +28,10 @@ You need Node 22.18 or newer.
 
 ```sh
 npm install
-make lint     # ESLint and Prettier
-make check    # types, tests and the package build
+make check    # types, ESLint and Prettier, tests, the package build
 make demo     # the demo site, into demo/dist/
 ```
 
-CI runs lint and check on Node 22 and 24, and rebuilds the font to check it matches the glyphs.
+CI runs make check on Node 22 and 24, and rebuilds the font to check it matches the glyphs.
 
 Releases: [CHANGELOG.md](https://github.com/varunswaika/crisptex/blob/main/CHANGELOG.md). Status: [STATUS.md](https://github.com/varunswaika/crisptex/blob/main/STATUS.md). MIT licence. The glyph drawings in `src/glyphs.ts` and the font files in `font/` are also under the SIL Open Font License 1.1 ([font/OFL.txt](https://github.com/varunswaika/crisptex/blob/main/font/OFL.txt)).

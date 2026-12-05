@@ -1,6 +1,6 @@
 .PHONY: check build test lint typecheck demo
 
-check: typecheck test build
+check: typecheck lint test build
 
 build:
 	npm run build

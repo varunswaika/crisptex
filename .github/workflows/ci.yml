@@ -2,7 +2,6 @@ name: CI
 
 on:
   push:
-    branches: [main]
   pull_request:
   schedule:
     - cron: "12 3 * * 1"
@@ -24,7 +23,6 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: npm ci
-      - run: make lint
       - run: make check
 
   font:
