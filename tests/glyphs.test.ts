@@ -83,3 +83,38 @@ test("copying gives the TeX; screen readers get MathML", () => {
   assert.match(html, /<math/)
   assert.match(html, /<svg[^>]*aria-hidden="true"/)
 })
+
+// ---------------------------------------------------------------------------
+// Every Latin letter, both cases, is drawn in maths italic, and differs from
+// the upright \mathrm form. TeX sets variables in cmmi10, never in cmr10.
+// ---------------------------------------------------------------------------
+
+const LETTERS = [..."abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"]
+const ink = (tex: string) => {
+  const b = render(tex).bitmap!
+  return `${b.w}x${b.h}:${[...b.bits].join("")}`
+}
+// How far the top rows sit right of the bottom rows, by ink centre.
+const lean = (tex: string) => {
+  const b = render(tex).bitmap!
+  const centre = (y: number) => {
+    const xs: number[] = []
+    for (let x = 0; x < b.w; x++) if (b.bits[y * b.w + x]) xs.push(x)
+    return xs.length ? xs.reduce((p, q) => p + q, 0) / xs.length : NaN
+  }
+  const rows = [...Array(b.h).keys()].filter((y) => !Number.isNaN(centre(y)))
+  const avg = (ys: number[]) => ys.reduce((p, y) => p + centre(y), 0) / ys.length
+  return avg(rows.slice(0, 2)) - avg(rows.slice(-2))
+}
+
+test("every letter a to z and A to Z differs from its upright form", () => {
+  for (const c of LETTERS) assert.notEqual(ink(c), ink(`\\mathrm{${c}}`), `${c} is drawn upright`)
+})
+
+test("no letter leans left, and the n and m family lean right", () => {
+  for (const c of LETTERS) {
+    if (c === "i" || c === "j") continue
+    assert.ok(lean(c) >= 0, `${c} leans left (${lean(c)})`)
+  }
+  for (const c of "nmuhrwxvNMHK") assert.ok(lean(c) > lean(`\\mathrm{${c}}`), `${c} leans no more than upright`)
+})

@@ -110,10 +110,14 @@ export function radical(h: number, top: number): Glyph {
   return b.glyph()
 }
 
-/** Display-size big operators, 13 rows, centred on the axis. */
+/**
+ * Display-size big operators, centred on the axis: 15 rows (cmex10 draws
+ * these 1.6 times its text size, 16 pt against 10 pt), the integral 19 rows
+ * (22 pt against 11 pt).
+ */
 export function bigOperator(ch: string, axis: number): Glyph | undefined {
-  const h = 13
-  const top = axis + 6
+  const h = 15
+  const top = axis + 7
   switch (ch) {
     case "∑": {
       const w = 9
@@ -121,7 +125,7 @@ export function bigOperator(ch: string, axis: number): Glyph | undefined {
       for (let x = 0; x < w; x++) (b.set(x, 0), b.set(x, h - 1))
       ;(b.set(w - 1, 1), b.set(w - 1, h - 2))
       ;(b.set(0, 1), b.set(0, h - 2))
-      for (let i = 0; i <= 5; i++) {
+      for (let i = 0; i <= 6; i++) {
         b.set(1 + i, 1 + i)
         b.set(1 + i, h - 2 - i)
       }
@@ -136,8 +140,8 @@ export function bigOperator(ch: string, axis: number): Glyph | undefined {
       return b.glyph()
     }
     case "∫": {
-      const tall = 15
-      const b = blank(5, tall, axis + 7)
+      const tall = 19
+      const b = blank(5, tall, axis + 9)
       ;(b.set(3, 0), b.set(4, 0))
       b.set(2, 1)
       for (let y = 1; y < tall - 1; y++) b.set(2, y)

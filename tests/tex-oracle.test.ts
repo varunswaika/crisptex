@@ -297,3 +297,28 @@ test("rule 12: an accent rises by the height over the x-height, so tall letters 
     assert.equal(bottom, h - Math.min(h, XH) + XH + 1, ch)
   }
 })
+
+// ---------------------------------------------------------------------------
+// Large operators (The TeXbook p. 155, cmex10). In display style TeX takes the
+// larger variant: height plus depth in cmex10, read with \setbox0\hbox{$..$}:
+//   sum, prod, bigcup: 16 pt display, 10 pt text (1.6 times)
+//   int:               22.2 pt display, 11.1 pt text (2.0 times)
+// ---------------------------------------------------------------------------
+import { render } from "../src/index.ts"
+
+const inkRows = (tex: string, display: boolean) => {
+  const b = render(tex, { display })!.bitmap!
+  let rows = 0
+  for (let y = 0; y < b.h; y++) if (b.bits.slice(y * b.w, (y + 1) * b.w).some(Boolean)) rows++
+  return rows
+}
+
+test("display-style big operators are the larger variant, as in cmex10", () => {
+  const TEX_RATIO: Record<string, number> = { "\\sum": 1.6, "\\prod": 1.6, "\\bigcup": 1.6, "\\int": 2.0 }
+  for (const [op, ratio] of Object.entries(TEX_RATIO)) {
+    const big = inkRows(op, true)
+    const small = inkRows(op, false)
+    assert.ok(big > small, `${op}: display is not larger than text`)
+    assert.ok(Math.abs(big / small - ratio) <= 0.2, `${op}: display/text ${big}/${small} against TeX's ${ratio}`)
+  }
+})

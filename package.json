@@ -1,6 +1,6 @@
 {
   "name": "crisptex",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "TeX maths drawn as pixel art: hand-drawn bitmap glyphs, whole-pixel layout, crisp SVG or canvas. Parsed by KaTeX.",
   "license": "MIT AND OFL-1.1",
   "author": "Varun Agarwal",

@@ -2,6 +2,19 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.1.4] - 2026-12-05
+
+Maths italic for every variable, and larger display operators.
+
+### Fixed
+
+- Italic `n`, `m`, `v`, `w` and `x` were drawn almost upright. They now lean like the other italic letters. A test renders a to z and A to Z against `\mathrm` and checks that none matches its upright form or leans left.
+- Display-style big operators follow cmex10's larger variant: sum, product and union are 15 rows (from 13), 1.6 times their text size as in TeX; the integral is 19 rows (from 15), twice its text size. A test compares the ratios with TeX's.
+
+### Changed
+
+- 20 golden snapshots changed.
+
 ## [0.1.3] - 2026-12-05
 
 Fractions, limits and radicals follow TeX's rules. The oracle tests read the parameters from cmsy10, cmsy7 and cmex10 by `\fontdimen`.
