@@ -2,17 +2,17 @@
 
 Write normal TeX and get the maths back as crisp pixel art, as SVG or on a canvas.
 
-<img src="https://raw.githubusercontent.com/varunswaika/crisptex/main/docs/banner.svg" alt="TeX to pixels: for all epsilon greater than 0, there exists delta greater than 0" width="100%">
+![TeX to pixels: for all epsilon greater than 0, there exists delta greater than 0](https://raw.githubusercontent.com/varunswaika/crisptex/main/docs/banner.svg)
 
-## Try it
+## Install
 
-[The live demo](https://varunswaika.github.io/crisptex/): type TeX on the left and see pixels on the right.
-
-Install it [from npm](https://www.npmjs.com/package/crisptex):
+From [npm](https://www.npmjs.com/package/crisptex):
 
 ```sh
 npm install crisptex katex
 ```
+
+## Use
 
 ```js
 import { toHtml } from "crisptex"
@@ -20,7 +20,7 @@ import { toHtml } from "crisptex"
 toHtml("\\delta(q, a) = (q', b, R)", { scale: 3 })
 ```
 
-React, web component, Markdown, reveal.js and the full list of supported TeX: [docs/usage.md](https://github.com/varunswaika/crisptex/blob/main/docs/usage.md).
+[The live demo](https://varunswaika.github.io/crisptex/): type TeX on the left and see pixels on the right. React, web component, Markdown, reveal.js and the full list of supported TeX: [docs/usage.md](https://github.com/varunswaika/crisptex/blob/main/docs/usage.md).
 
 ## Build and test
 
@@ -28,8 +28,11 @@ You need Node 22.18 or newer.
 
 ```sh
 npm install
-make check      # types, lint, tests and the package build
-make demo       # the demo site, into demo/dist/
+make lint     # ESLint and Prettier
+make check    # types, tests and the package build
+make demo     # the demo site, into demo/dist/
 ```
 
-Code: MIT. Glyphs and font: SIL Open Font License 1.1, see [font/OFL.txt](https://github.com/varunswaika/crisptex/blob/main/font/OFL.txt).
+CI runs lint and check on Node 22 and 24, and rebuilds the font to check it matches the glyphs.
+
+Releases: [CHANGELOG.md](https://github.com/varunswaika/crisptex/blob/main/CHANGELOG.md). Status: [STATUS.md](https://github.com/varunswaika/crisptex/blob/main/STATUS.md). MIT licence. The glyph drawings in `src/glyphs.ts` and the font files in `font/` are also under the SIL Open Font License 1.1 ([font/OFL.txt](https://github.com/varunswaika/crisptex/blob/main/font/OFL.txt)).
