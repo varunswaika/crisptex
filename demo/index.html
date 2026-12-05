@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>crisptex: TeX in, pixels out</title>
+<title>crisptex: TeX drawn as pixel art</title>
 <meta name="description" content="Type TeX and see it drawn as crisp pixel art.">
 <meta name="project" content="crisptex">
 <link rel="stylesheet" href="./shell/shell.css">
@@ -11,54 +11,64 @@
 <link rel="stylesheet" href="./dist/katex/katex.min.css">
 <script type="importmap">{ "imports": { "katex": "./dist/katex/katex.mjs" } }</script>
 <style>
-  :root { --cream: #fffbf0; --ink: #3b2a1a; --soft: #7a6450; --line: #e8dcc4; --sun: #ffd966; --blue: #bfe0f5; --mint: #c8ecd6; --pink: #f8d3dc; }
+  /* Only the shared tokens (shell/tokens.css; the site's /frame.css inside its frame). */
   * { box-sizing: border-box; }
   body { margin: 0; }
-  main { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
-  h1 { margin: 0 0 4px; }
-  h2 { font-size: 1.1rem; margin: 40px 0 8px; }
-  p { margin: 0 0 12px; color: var(--soft); }
-  .banner { margin: 8px 0 20px; color: var(--ink); }
-  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  @media (max-width: 760px) { .row { grid-template-columns: 1fr; } }
-  textarea { width: 100%; min-height: 140px; padding: 12px; border: 3px solid var(--ink); background: #fff; color: var(--ink); font: 16px/1.4 var(--site-font-mono); resize: vertical; }
-  .out { border: 3px solid var(--ink); background: #fff; min-height: 140px; padding: 16px; overflow: auto; display: grid; place-items: center; }
-  .controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin: 12px 0; }
-  .controls label { display: flex; gap: 6px; align-items: center; }
-  select, button { font: inherit; color: var(--ink); background: var(--sun); border: 3px solid var(--ink); padding: 2px 10px; cursor: pointer; }
-  .status { font-size: 0.9rem; color: var(--soft); }
-  .status.warn { color: var(--ink); background: var(--pink); padding: 2px 8px; }
-  .examples { display: flex; flex-wrap: wrap; gap: 8px; }
-  .examples button { background: var(--blue); font-size: 0.85rem; }
-  .compare td, .compare th { padding: 10px 12px; border-bottom: 2px solid var(--line); text-align: left; vertical-align: middle; }
-  .compare th { font-weight: 600; font-size: 0.9rem; color: var(--soft); }
-  code { font-family: var(--site-font-mono); font-size: 0.9em; background: var(--mint); padding: 1px 5px; }
+  main { max-width: calc(var(--site-measure) * 1.75); margin: 0 auto; padding: var(--site-space-5) var(--site-space-4); }
+  h1 { margin: 0 0 var(--site-space-2); }
+  h2 { margin: var(--site-space-6) 0 var(--site-space-3); font-size: var(--site-step-0); }
+  p { margin: 0 0 var(--site-space-3); }
+  main > p:last-child { margin-bottom: 0; }
+  .help { color: var(--site-color-muted); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--site-space-4); }
+  @media (max-width: 47.5rem) { .row { grid-template-columns: 1fr; } }
+  textarea, .out, select { border: var(--px-u) solid var(--site-color-fg); border-radius: 0; background: var(--px-plate); color: var(--site-color-fg); }
+  /* By id, so the site's field dress keeps the TeX in the code face and the box its height. */
+  #tex { width: 100%; min-height: calc(var(--site-space-7) * 2); padding: var(--site-space-3); font: var(--site-step--1) / var(--site-leading-body) var(--site-font-mono); resize: vertical; }
+  .out { min-height: calc(var(--site-space-7) * 2); padding: var(--site-space-4); overflow: auto; display: grid; place-items: center; }
+  .controls { display: flex; flex-wrap: wrap; gap: var(--site-space-4); align-items: center; margin: var(--site-space-3) 0; }
+  .controls label { display: flex; gap: var(--site-space-2); align-items: center; }
+  select { font: inherit; padding: 0 var(--site-space-2); }
+  input[type="checkbox"] { accent-color: var(--site-color-fg); }
+  .status { color: var(--site-color-muted); font-size: var(--site-step--1); font-variant-numeric: lining-nums tabular-nums; }
+  .status.warn { color: var(--site-color-fg); background: var(--px-blush-soft); padding: 0 var(--site-space-2); }
+  .examples { display: flex; flex-wrap: wrap; gap: var(--site-space-2); }
+  .examples .px-key { --k: var(--px-plate); }
+  .examples .px-key:hover { --k: var(--px-butter); }
+  .compare { border-collapse: collapse; width: 100%; }
+  .compare td, .compare th { padding: var(--site-space-2) var(--site-space-3); border-bottom: var(--site-rule-width) solid var(--site-color-rule); text-align: left; vertical-align: middle; }
+  .compare th { font-family: var(--site-font-pixel); font-size: var(--site-step--1); font-weight: var(--site-weight-normal); color: var(--site-color-muted); }
+  .compare td:first-child { width: 40%; }
+  /* A phone may scroll the table sideways inside its own box; the page never does. */
+  @media (max-width: 30rem) { .wide { overflow-x: auto; } .compare { min-width: calc(var(--site-measure) * 1.25); } }
+  .wide + .help { margin-top: var(--site-space-3); }
+  code { font-family: var(--site-font-mono); font-size: var(--site-step--1); background: var(--site-color-code-bg); padding: 0 var(--site-space-1); }
   .pxm svg { image-rendering: pixelated; }
 </style>
 </head>
 <body>
 <main>
-  <div class="banner" id="banner"></div>
   <h1>crisptex</h1>
-  <p>Write TeX; get maths drawn on a pixel grid. KaTeX parses it, hand-drawn bitmap glyphs draw it, and every pixel lands on a whole screen pixel.</p>
+  <p>Type TeX and see it drawn as crisp pixel art.</p>
 
+  <div class="row">
+    <textarea id="tex" class="pk-input" spellcheck="false" aria-label="TeX input">\delta(q, a) = (q', b, R)</textarea>
+    <div class="out" id="out" aria-live="polite"></div>
+  </div>
   <div class="controls">
-    <label>Scale <select id="scale"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label>
+    <label>Scale <select id="scale" class="pk-select"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label>
     <label><input type="checkbox" id="display" checked> Display style</label>
     <span class="status" id="status"></span>
   </div>
-  <div class="row">
-    <textarea id="tex" spellcheck="false" aria-label="TeX input">\delta(q, a) = (q', b, R)</textarea>
-    <div class="out" id="out" aria-live="polite"></div>
-  </div>
+
   <h2>Try one</h2>
   <div class="examples" id="examples"></div>
 
   <h2>Pixels next to KaTeX</h2>
-  <table class="compare" id="compare"><thead><tr><th>TeX</th><th>Pixels (scale 2)</th><th>KaTeX</th></tr></thead><tbody></tbody></table>
-
-  <h2>Use it</h2>
-  <p>Select a formula and copy it: you get the TeX. Screen readers read KaTeX's MathML. Anything the pixels cannot draw falls back to KaTeX.</p>
+  <div class="wide">
+    <table class="compare" id="compare"><thead><tr><th scope="col">TeX</th><th scope="col">Pixels</th><th scope="col">KaTeX</th></tr></thead><tbody></tbody></table>
+  </div>
+  <p class="help">Copy a drawn formula to get its TeX. Screen readers read KaTeX's MathML, and anything the pixels cannot draw falls back to KaTeX.</p>
 </main>
 <script type="module">
   import katex from "katex"
@@ -92,6 +102,8 @@
   for (const id of ["tex", "display", "scale"]) $(id).addEventListener("input", draw)
   for (const [name, tex] of examples) {
     const b = document.createElement("button")
+    b.type = "button"
+    b.className = "px-key pk-btn pk-btn-secondary"
     b.textContent = name
     b.onclick = () => { $("tex").value = tex; draw() }
     $("examples").append(b)
@@ -103,7 +115,6 @@
     tr.querySelector("code").textContent = tex
     body.append(tr)
   }
-  $("banner").innerHTML = toHtml("\\text{TeX} \\to \\text{pixels}\\quad \\forall \\varepsilon > 0\\; \\exists \\delta > 0", { scale: 4 })
   draw()
 </script>
 </body>
