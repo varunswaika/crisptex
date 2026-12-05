@@ -235,6 +235,22 @@ function hlist(items: Node[], s: Style): Box {
   return out
 }
 
+/** Pixels to the pt: 11 to the em. */
+const PX = 1.1
+/** cmex10's big-operator spacings (xi9 to xi12), in pt. */
+const XI9 = 1.11111
+const XI10 = 1.66666
+const XI11 = 1.99998
+const XI12 = 6.0
+/** cmsy10 and cmsy7 fraction parameters (num1, num2, denom1, denom2, axis), in pt. */
+const FRAC_PT = {
+  d: { num: 6.76508, den: 6.85951, axis: 2.5 },
+  t: { num: 3.93732, den: 3.44841, axis: 2.5 },
+  s: { num: 2.68732, den: 2.4095, axis: 1.75 },
+}
+const THETA_PT = 0.39998 // default rule thickness, cmex10
+const XHEIGHT_PT = 4.30554
+
 function scripts(n: Extract<Node, { t: "scripts" }>, s: Style): Box {
   const ss = s === "d" ? "s" : "s"
   const baseNode = n.base
@@ -248,8 +264,12 @@ function scripts(n: Extract<Node, { t: "scripts" }>, s: Style): Box {
   if (limits) {
     const w = Math.max(base.w, sup?.w ?? 0, sub?.w ?? 0)
     add(out, base, Math.floor((w - base.w) / 2), 0)
-    if (sup) add(out, sup, Math.floor((w - sup.w) / 2), base.a + 1 + sup.d)
-    if (sub) add(out, sub, Math.floor((w - sub.w) / 2), -(base.d + 1 + sub.a))
+    // Rule 13a: the kern above the nucleus is max(xi9, xi11 - depth of the limit),
+    // and below it max(xi10, xi12 - height of the limit); cmex10, in pixels.
+    if (sup)
+      add(out, sup, Math.floor((w - sup.w) / 2), base.a + sup.d + Math.round(Math.max(XI9, XI11 - sup.d / PX) * PX))
+    if (sub)
+      add(out, sub, Math.floor((w - sub.w) / 2), -(base.d + sub.a + Math.round(Math.max(XI10, XI12 - sub.a / PX) * PX)))
     out.w = w
     return out
   }
@@ -289,26 +309,45 @@ function scripts(n: Extract<Node, { t: "scripts" }>, s: Style): Box {
   return out
 }
 
+/**
+ * Appendix G rule 15. Display style takes num1 and denom1, text and script
+ * style num2 and denom2 (script from cmsy7). The pixel axis is the middle of
+ * the "=" row, 0.75 px above TeX's, so each shift is TeX's distance from the
+ * axis added to the pixel axis, then rounded to a row. Rule 15d then keeps a
+ * clearance of 3 theta (display) or theta between the bar and the ink.
+ */
 function frac(n: Extract<Node, { t: "frac" }>, s: Style): Box {
-  const inner: Style = n.size === "d" ? "t" : n.size === "t" ? "s" : smaller(s)
+  const es: Style = n.size ?? s
+  const inner = smaller(es)
   const num = layoutNode(n.num, inner)
   const den = layoutNode(n.den, inner)
-  const ax = axisOf(s)
-  const g = s === "d" ? 2 : 1
+  const ax = axisOf(es)
+  const p = FRAC_PT[es]
+  const centre = ax + 0.5
+  const phi = (es === "d" ? 3 : 1) * THETA_PT * PX
+  const up = (x: number) => Math.ceil(x - 1e-9)
+  const u = Math.max(Math.round(centre + (p.num - p.axis) * PX), up(num.d + ax + 1 + phi))
+  const v = Math.max(Math.round((p.den + p.axis) * PX - centre), up(den.a + phi - ax))
   const w = Math.max(num.w, den.w) + 2
   const out = empty("inner")
   out.bars.push({ x: 0, y: ax, w, h: 1 })
   out.w = w
   out.a = ax + 1
   out.d = 0
-  add(out, num, Math.floor((w - num.w) / 2), ax + 1 + g + num.d)
-  add(out, den, Math.floor((w - den.w) / 2), ax - g - den.a)
+  add(out, num, Math.floor((w - num.w) / 2), u)
+  add(out, den, Math.floor((w - den.w) / 2), -v)
   return out
 }
 
+/**
+ * Appendix G rule 11. The bar clears the body by psi = theta + phi/4, where phi
+ * is the x-height in display and theta otherwise; one row at least.
+ */
 function sqrtBox(n: Extract<Node, { t: "sqrt" }>, s: Style): Box {
   const body = layoutNode(n.body, s)
-  const a = Math.max(body.a, s === "s" ? 4 : 6)
+  const phi = s === "d" ? XHEIGHT_PT : THETA_PT
+  const psi = Math.max(1, Math.round((THETA_PT + phi / 4) * PX))
+  const a = body.a + psi - 1
   const d = Math.max(body.d, 0)
   const barRow = a + 1
   const h = barRow + d + 1

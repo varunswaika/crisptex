@@ -32,7 +32,7 @@ make check    # types, ESLint and Prettier, tests, the package build
 make demo     # the demo site, into demo/dist/
 ```
 
-Layout is checked against TeX itself: `tests/tex-oracle.test.ts` holds the TeXbook's spacing table and the sub/superscript rules of Appendix G, with font values read from real TeX.
+Layout is checked against TeX itself: `tests/tex-oracle.test.ts` holds the TeXbook's spacing table and the fraction, limit, radical, accent and sub/superscript rules of Appendix G, with font values read from real TeX.
 
 CI runs make check on Node 22 and 24, and rebuilds the font to check it matches the glyphs.
 

@@ -221,3 +221,79 @@ test("operators: a function name takes no space before an opening bracket", () =
   const g = gaps("\\sin(")
   assert.equal(g[g.length - 1], 1)
 })
+
+// ---------------------------------------------------------------------------
+// Fractions (rule 15), limits (rule 13a), radicals (rule 11), accents (rule 12).
+// Font parameters read from cmsy10, cmsy7 and cmex10 by `\fontdimen`, in pt.
+// ---------------------------------------------------------------------------
+
+const FRAC = {
+  d: { num: 6.76508, den: 6.85951, axis: 2.5, row: 3 },
+  t: { num: 3.93732, den: 3.44841, axis: 2.5, row: 3 },
+  s: { num: 2.68732, den: 2.4095, axis: 1.75, row: 2 },
+}
+const ink = (g: { top: number; h: number }) => ({ a: g.top + 1, d: g.h - g.top - 1 })
+
+test("rule 15a to 15c: numerator and denominator shifts, from the axis, at each pixel scale", () => {
+  for (const style of ["d", "t", "s"] as const) {
+    const p = FRAC[style]
+    // The pixel axis is the middle of its row, not TeX's 2.5 pt: keep TeX's distance from the axis.
+    const centre = p.row + 0.5
+    const b = layoutNode(parse("\\frac{.}{.}").node, style)
+    const [num, den] = b.glyphs
+    assert.equal(num.y, Math.round(centre + (p.num - p.axis) * PX), `numerator, style ${style}`)
+    assert.equal(den.y, -Math.round((p.den + p.axis) * PX - centre), `denominator, style ${style}`)
+    assert.equal(b.bars[0].y, p.row, "the bar is on the axis row")
+  }
+})
+
+test("rule 15d: ink clears the bar by 3 theta in display and theta otherwise, and no more than a row over", () => {
+  for (const style of ["d", "t"] as const) {
+    const phi = (style === "d" ? 3 : 1) * THETA
+    const b = layoutNode(parse("\\frac{1}{2}").node, style)
+    const bar = b.bars[0]
+    const [num, den] = b.glyphs
+    const numGap = num.y - ink(num.g).d - (bar.y + 1)
+    const denGap = bar.y - (den.y + ink(den.g).a)
+    assert.ok(numGap >= phi && denGap >= phi, `clear: ${numGap}, ${denGap} against ${phi.toFixed(2)}`)
+    // Either the TeX shift decides, or the clearance does and is within one row of phi.
+    assert.ok(numGap < phi + 1 || num.y === Math.round(3.5 + (FRAC[style].num - 2.5) * PX))
+    assert.ok(denGap < phi + 1 || -den.y === Math.round((FRAC[style].den + 2.5) * PX - 3.5))
+  }
+})
+
+test("rule 13a: limits clear the operator by max(xi9, xi11 - depth) above and max(xi10, xi12 - height) below", () => {
+  const b = layout(parse("\\sum_{i}^{n}").node, true)
+  const [op, sup, sub] = b.glyphs
+  const opTop = op.y + op.g.top + 1
+  const opBottom = op.y + op.g.top + 1 - op.g.h
+  const supDepth = ink(sup.g).d
+  const subHeight = ink(sub.g).a
+  const up = Math.round(Math.max(1.11111, 1.99998 - supDepth / PX) * PX)
+  const down = Math.round(Math.max(1.66666, 6.0 - subHeight / PX) * PX)
+  assert.equal(sup.y - supDepth - opTop, up, "above")
+  assert.equal(opBottom - (sub.y + subHeight), down, "below")
+})
+
+test("rule 11: the radical bar clears the body by psi = theta + phi/4, phi the x-height in display", () => {
+  for (const display of [false, true]) {
+    const phi = display ? 4.30554 : 0.39998
+    const psi = Math.max(1, Math.round((0.39998 + phi / 4) * PX))
+    const b = layoutNode(parse("\\sqrt{2}").node, display ? "d" : "t")
+    const body = b.glyphs[b.glyphs.length - 1]
+    assert.equal(b.bars[0].y - (body.y + body.g.top + 1), psi, display ? "display" : "text")
+  }
+})
+
+test("rule 12: an accent rises by the height over the x-height, so tall letters lift it and short ones do not", () => {
+  const XH = 5 // x-height in rows, the pixel counterpart of sigma5
+  for (const ch of ["x", "a", "b", "p", "T"]) {
+    const b = layoutNode(parse(`\\hat{${ch}}`).node, "t")
+    const base = b.glyphs[0]
+    const acc = b.glyphs[1]
+    const h = ink(base.g).a
+    const bottom = acc.y + acc.g.top + 1 - acc.g.h // lowest ink row of the accent
+    // delta = min(h, xheight); the accent sits at its natural height above the x-height line, raised by h - delta.
+    assert.equal(bottom, h - Math.min(h, XH) + XH + 1, ch)
+  }
+})
