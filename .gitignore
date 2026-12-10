@@ -3,3 +3,6 @@ dist
 demo/dist
 *.tmp.*
 font/glyphs.json
+.env
+.env.*
+!.env.example
