@@ -20,7 +20,7 @@ import { toHtml } from "crisptex"
 toHtml("\\delta(q, a) = (q', b, R)", { scale: 3 })
 ```
 
-[The live demo](https://varunswaika.github.io/crisptex/): type TeX on the left and see pixels on the right. React, web component, Markdown, reveal.js and the full list of supported TeX: [docs/usage.md](https://github.com/varunswaika/crisptex/blob/main/docs/usage.md).
+[The live demo](https://varunswaika.github.io/crisptex/): edit TeX, compare the pixels with KaTeX and save a transparent SVG or PNG. Turn on Grid to inspect the baseline and pixel cells. React, web component, Markdown, reveal.js and the full list of supported TeX: [docs/usage.md](https://github.com/varunswaika/crisptex/blob/main/docs/usage.md).
 
 ## Build and test
 

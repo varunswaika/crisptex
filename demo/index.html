@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>crisptex: TeX drawn as pixel art</title>
+<title>CrispTeX · Pixel maths</title>
 <meta name="description" content="Type TeX and see it drawn as crisp pixel art.">
 <meta name="project" content="crisptex">
 <link rel="stylesheet" href="./shell/shell.css">
@@ -20,63 +20,81 @@
   p { margin: 0 0 var(--site-space-3); }
   main > p:last-child { margin-bottom: 0; }
   .help { color: var(--site-color-muted); }
-  .row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--site-space-4); }
-  @media (max-width: 47.5rem) { .row { grid-template-columns: 1fr; } }
-  textarea, .out, select { border: var(--px-u) solid var(--site-color-fg); border-radius: 0; background: var(--px-plate); color: var(--site-color-fg); }
-  /* By id, so the site's field dress keeps the TeX in the code face and the box its height. */
-  #tex { width: 100%; min-height: calc(var(--site-space-7) * 2); padding: var(--site-space-3); font: var(--site-step--1) / var(--site-leading-body) var(--site-font-mono); resize: vertical; }
-  .out { min-height: calc(var(--site-space-7) * 2); padding: var(--site-space-4); overflow: auto; display: grid; place-items: center; }
-  .controls { display: flex; flex-wrap: wrap; gap: var(--site-space-4); align-items: center; margin: var(--site-space-3) 0; }
-  .controls label { display: flex; gap: var(--site-space-2); align-items: center; }
-  select { font: inherit; padding: 0 var(--site-space-2); }
-  input[type="checkbox"] { accent-color: var(--site-color-fg); }
-  .status { color: var(--site-color-muted); font-size: var(--site-step--1); font-variant-numeric: lining-nums tabular-nums; }
-  .status.warn { color: var(--site-color-fg); background: var(--px-blush-soft); padding: 0 var(--site-space-2); }
-  .examples { display: flex; flex-wrap: wrap; gap: var(--site-space-2); }
-  .examples .px-key { --k: var(--px-plate); }
-  .examples .px-key:hover { --k: var(--px-butter); }
-  .compare { border-collapse: collapse; width: 100%; }
-  .compare td, .compare th { padding: var(--site-space-2) var(--site-space-3); border-bottom: var(--site-rule-width) solid var(--site-color-rule); text-align: left; vertical-align: middle; }
-  .compare th { font-family: var(--site-font-pixel); font-size: var(--site-step--1); font-weight: var(--site-weight-normal); color: var(--site-color-muted); }
-  .compare td:first-child { width: 40%; }
-  /* A phone may scroll the table sideways inside its own box; the page never does. */
-  @media (max-width: 30rem) { .wide { overflow-x: auto; } .compare { min-width: calc(var(--site-measure) * 1.25); } }
-  .wide + .help { margin-top: var(--site-space-3); }
-  code { font-family: var(--site-font-mono); font-size: var(--site-step--1); background: var(--site-color-code-bg); padding: 0 var(--site-space-1); }
-  .pxm svg { image-rendering: pixelated; }
+  .strip, .controls, .examples, .controls label { display:flex; align-items:center; flex-wrap:wrap; gap:var(--site-space-3); }
+  .strip { justify-content:space-between; font-family:var(--site-font-pixel); padding:var(--site-space-3); background:var(--px-butter); }
+  .strip .status { font-family:var(--site-font-mono); font-size:var(--site-step--1); overflow-wrap:anywhere; }
+  .proof { margin-block:var(--site-space-4); }
+  .out { display:grid; grid-template-columns:max-content; justify-content:safe center; align-items:center; min-height:12rem; padding:var(--site-space-4); overflow:auto; background:radial-gradient(var(--px-blue) 1px, transparent 1px) center / 16px 16px var(--px-plate); }
+  #out .pxm { margin:0; }
+  .out svg { display:block; max-width:none; image-rendering:pixelated; }
+  .out.guides { background:var(--px-plate); }
+  .out.guides .pxm:not(.pxm-fallback)::after {
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:
+      linear-gradient(var(--px-blush-deep),var(--px-blush-deep)) 0 var(--base) / 100% 1px no-repeat,
+      linear-gradient(to right,var(--ink) 1px,transparent 1px) 0 0 / var(--unit) var(--unit),
+      linear-gradient(to bottom,var(--ink) 1px,transparent 1px) 0 0 / var(--unit) var(--unit);
+  }
+  .controls { padding:var(--site-space-3); background:var(--px-blue-soft); border-top:var(--px-u) solid var(--px-blue); }
+  .controls label { gap:var(--site-space-2); }
+  .out .pxm { padding-bottom:1px; }
+  input { accent-color:var(--px-blue-deep); }
+  #scale { width:7rem; }
+  output { min-width:3ch; font-variant-numeric:tabular-nums; }
+  .save { display:flex; gap:var(--site-space-2); margin-left:auto; }
+  .row { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:var(--site-space-4); }
+  .row label,.row h2 { display:block; margin:0 0 var(--site-space-2); font:var(--site-step-0)/1.5 var(--site-font-pixel); }
+  #tex, #book { width:100%; height:6.5rem; padding:var(--site-space-3); background:var(--px-plate); color:var(--site-color-fg); border:var(--px-u) solid var(--site-color-fg); }
+  #tex { font:var(--site-step--1)/1.5 var(--site-font-mono); resize:vertical; }
+  #book { overflow:auto; display:grid; align-items:center; justify-content:safe center; }
+  #book .katex-display { margin:0; }
+  .examples { gap:var(--site-space-2); }
+  .examples .px-key { --k:var(--px-plate); }
+  .examples .px-key:is(:hover,[aria-pressed="true"]) { --k:var(--px-mint); }
+  .help { font-size:var(--site-step--1); margin-top:var(--site-space-4); }
+  @media (max-width: 42rem) {
+    .row { grid-template-columns:minmax(0,1fr); gap:var(--site-space-2); }
+    .out { min-height:9rem; }
+    .controls { gap:var(--site-space-2); }
+    .save { margin-left:0; }
+  }
 </style>
 </head>
 <body>
 <main>
-  <h1>crisptex</h1>
-  <p>Type TeX and see it drawn as crisp pixel art.</p>
-
+  <h1>CrispTeX</h1>
+  <section class="proof px-frame" aria-label="Pixel preview">
+    <div class="strip"><strong>Pixel preview</strong><span class="status" id="status" role="status"></span></div>
+    <div class="out" id="out" tabindex="0" role="region" aria-label="Rendered formula"></div>
+    <div class="controls">
+      <label>Scale <input type="range" id="scale" min="1" max="12" value="4"><output id="factor" for="scale"></output></label>
+      <label><input type="checkbox" id="guides"> Grid</label>
+      <label><input type="checkbox" id="display" checked> Display style</label>
+      <div class="save">
+        <button type="button" id="svg" class="px-key" aria-label="Save SVG">↓ SVG</button>
+        <button type="button" id="png" class="px-key" aria-label="Save PNG">↓ PNG</button>
+      </div>
+    </div>
+  </section>
   <div class="row">
-    <textarea id="tex" class="pk-input" spellcheck="false" aria-label="TeX input">\delta(q, a) = (q', b, R)</textarea>
-    <div class="out" id="out" aria-live="polite"></div>
+    <div>
+      <label for="tex">TeX</label>
+      <textarea id="tex" class="pk-input" spellcheck="false">\sum_{i=1}^{n} i = \frac{n(n+1)}{2}</textarea>
+    </div>
+    <div><h2>KaTeX</h2><div id="book" tabindex="0" role="region" aria-label="KaTeX rendering"></div></div>
   </div>
-  <div class="controls">
-    <label>Scale <select id="scale" class="pk-select"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label>
-    <label><input type="checkbox" id="display" checked> Display style</label>
-    <span class="status" id="status"></span>
-  </div>
-
-  <h2>Try one</h2>
+  <h2>Examples</h2>
   <div class="examples" id="examples"></div>
-
-  <h2>Pixels next to KaTeX</h2>
-  <div class="wide">
-    <table class="compare" id="compare"><thead><tr><th scope="col">TeX</th><th scope="col">Pixels</th><th scope="col">KaTeX</th></tr></thead><tbody></tbody></table>
-  </div>
-  <p class="help">Copy a drawn formula to get its TeX. Screen readers read KaTeX's MathML, and anything the pixels cannot draw falls back to KaTeX.</p>
+  <p class="help">Grid shows the baseline in red and individual cells at 4× or above. Exports are transparent and omit the guides.</p>
 </main>
 <script type="module">
   import katex from "katex"
-  import { toHtml, render } from "./dist/index.js"
+  import { toHtml, render, drawBitmap, MACROS } from "./dist/index.js"
 
   const $ = (id) => document.getElementById(id)
   const examples = [
     ["δ step", "\\delta(q, a) = (q', b, R)"],
+    ["Nested", "\\left(\\left(\\frac{a}{b}\\right)\\right)"],
     ["Sum", "\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}"],
     ["Set builder", "A = \\{\\, x \\in \\mathbb{N} \\mid x \\equiv 1 \\pmod 3 \\,\\}"],
     ["LTL", "\\Box(\\mathit{req} \\to \\Diamond \\mathit{grant})"],
@@ -89,16 +107,59 @@
     ["Fallback", "\\binom{n}{k} = \\frac{n!}{k!\\,(n-k)!}"],
   ]
 
+  let bitmap
+  const scale = () => Number($("scale").value)
   function draw() {
-    const tex = $("tex").value
+    const tex = $("tex").value.trim()
     const display = $("display").checked
-    const scale = Number($("scale").value)
-    $("out").innerHTML = toHtml(tex, { display, scale })
+    const k = scale()
     const r = render(tex, { display })
-    const st = $("status")
-    st.className = "status" + (r.ok ? "" : " warn")
-    st.textContent = r.ok ? `${r.bitmap.w} × ${r.bitmap.h} art pixels` : `KaTeX fallback: ${r.unsupported.join(", ")}`
+    const out = $("out")
+    bitmap = tex && r.ok && r.bitmap?.bits.some(Boolean) ? r.bitmap : null
+    $("factor").value = k + "×"
+    out.style.setProperty("--ink", k < 4 ? "transparent" : "var(--px-blue-mid)")
+    $("scale").setAttribute("aria-valuetext", k + " times")
+    $("book").innerHTML = tex ? katex.renderToString(tex, {
+      displayMode:display, throwOnError:false, strict:"ignore", macros:{...MACROS}
+    }) : ""
+    out.innerHTML = bitmap ? toHtml(tex,{ display, scale:k }) : ""
+    if (!bitmap) out.textContent = tex ? "No pixel version. Check the KaTeX preview." : "Enter a formula below."
+    out.classList.toggle("guides", $("guides").checked && !!bitmap)
+    out.style.setProperty("--unit", k+"px")
+    out.style.setProperty("--base", bitmap ? (bitmap.h-bitmap.depth)*k+"px" : "0px")
+    $("status").textContent = bitmap ? bitmap.w+" × "+bitmap.h+" cells · "+bitmap.w*k+" × "+bitmap.h*k+" px" : r.unsupported.join(", ")
+    $("svg").disabled = $("guides").disabled = !bitmap
+    $("png").disabled = !bitmap || Math.max(bitmap.w,bitmap.h)*k>16384 || bitmap.w*bitmap.h*k*k>16000000
+    $("png").title = bitmap && $("png").disabled ? "Reduce the scale to save PNG" : ""
+    for(const [i,b] of [...$("examples").children].entries()) b.setAttribute("aria-pressed",String(tex===examples[i][1]))
   }
+  function save(blob, extension) {
+    if (!blob) { $("status").textContent = "Could not save. Try a smaller scale."; return }
+    const link = document.createElement("a")
+    link.href = URL.createObjectURL(blob)
+    link.download = "formula."+extension
+    link.click()
+    setTimeout(()=>URL.revokeObjectURL(link.href), 30000)
+  }
+  $("svg").onclick = () => {
+    const svg = $("out").querySelector("svg").cloneNode(true)
+    svg.removeAttribute("aria-hidden")
+    svg.removeAttribute("style")
+    svg.setAttribute("fill",getComputedStyle($("out")).color)
+    svg.setAttribute("role","img")
+    svg.setAttribute("aria-label",$("tex").value)
+    save(new Blob([new XMLSerializer().serializeToString(svg)],{type:"image/svg+xml"}),"svg")
+  }
+  $("png").onclick = () => {
+    const canvas = document.createElement("canvas")
+    canvas.width = bitmap.w*scale()
+    canvas.height = bitmap.h*scale()
+    const ctx = canvas.getContext("2d")
+    ctx.fillStyle = getComputedStyle($("out")).color
+    drawBitmap(ctx,bitmap,0,0,scale())
+    canvas.toBlob(blob=>save(blob,"png"))
+  }
+  $("guides").onchange = draw
   for (const id of ["tex", "display", "scale"]) $(id).addEventListener("input", draw)
   for (const [name, tex] of examples) {
     const b = document.createElement("button")
@@ -108,13 +169,7 @@
     b.onclick = () => { $("tex").value = tex; draw() }
     $("examples").append(b)
   }
-  const body = document.querySelector("#compare tbody")
-  for (const [, tex] of examples.slice(0, 6)) {
-    const tr = document.createElement("tr")
-    tr.innerHTML = `<td><code></code></td><td>${toHtml(tex, { scale: 2 })}</td><td>${katex.renderToString(tex, { throwOnError: false })}</td>`
-    tr.querySelector("code").textContent = tex
-    body.append(tr)
-  }
+  if (innerWidth < 480) $("scale").value = 3
   draw()
 </script>
 </body>

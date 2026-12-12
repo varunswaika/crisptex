@@ -298,6 +298,37 @@ test("rule 12: an accent rises by the height over the x-height, so tall letters 
   }
 })
 
+// Plain TeX reports \delimiterfactor=901 and \delimitershortfall=5pt.
+// Apply rule 19 to the pixel body. Drawn delimiters come in odd heights.
+test("rule 19: both delimiters meet the minimum and centre on the axis", () => {
+  const tall = "\\begin{matrix}" + Array(8).fill("x").join("\\\\") + "\\end{matrix}"
+  for (const [style, tex] of [
+    ["s", "\\sqrt{x}"],
+    ["d", "\\frac{1}{2}"],
+    ["t", "x_{i_j}"],
+    ["d", tall], // shortfall dominates
+  ] as const) {
+    const body = layoutNode(parse(tex).node, style)
+    const axis = FRAC[style].row + 0.5
+    const span = 2 * Math.max(body.a - axis, body.d + axis)
+    const min = Math.max((901 * span) / 1000, span - 5 * PX)
+    const { glyphs } = layoutNode(parse("\\left(" + tex + "\\right)").node, style)
+    for (const { g, y } of [glyphs[0], glyphs[glyphs.length - 1]]) {
+      assert.ok(g.h >= min && g.h < min + 2, tex + " height " + g.h + ", minimum " + min)
+      assert.equal(y + g.top + 1 - g.h / 2, axis, tex)
+    }
+  }
+})
+
+// Plain TeX \showbox for \left({1\over2}\right) gives 12.0001 pt in text
+// and 24.00023 pt in display. A second pair takes the same size in each.
+test("rule 19: nesting parentheses around a fraction does not grow them", () => {
+  for (const display of [false, true]) {
+    const { glyphs } = layout(parse("\\left(\\left(\\frac{1}{2}\\right)\\right)").node, display)
+    assert.equal(glyphs[0].g.h, glyphs[1].g.h)
+  }
+})
+
 // ---------------------------------------------------------------------------
 // Large operators (The TeXbook p. 155, cmex10). In display style TeX takes the
 // larger variant: height plus depth in cmex10, read with \setbox0\hbox{$..$}:

@@ -382,8 +382,13 @@ function delimGlyph(ch: string, a: number, d: number, s: Style): Glyph | undefin
   const ax = axisOf(s)
   const small = s === "s" ? SCRIPT_GLYPHS[ch] : undefined
   const one = small ?? TEXT[ch]
-  if (one && a <= one.top + 1 && d <= one.h - one.top - 1) return one
-  const half = Math.max(a - 1 - ax, d + ax) + 1
+  // Rule 19 with plain TeX's delimiter factor and 5 pt shortfall.
+  const centre = ax + 0.5
+  const delta = Math.max(a - centre, d + centre)
+  const minimum = Math.max(2 * delta * 0.901, 2 * delta - 5 * PX)
+  if (one && one.h >= minimum) return one
+  // Smallest odd height that meets the minimum, centred on the axis row.
+  const half = Math.ceil((minimum - 1) / 2)
   return delimiter(ch, 2 * half + 1, ax + half) ?? one
 }
 
